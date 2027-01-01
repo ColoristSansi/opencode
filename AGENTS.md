@@ -255,3 +255,13 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 ### Appearance map
 
 Desktop (OpenCode Rune) layout, theme and style map in Chinese: `docs/ui/APPEARANCE-MAP.md`. Backed by a local graphify graph in `graphify-out/` (git-ignored; scan scope fixed in `.graphifyignore`). After code changes run `graphify update .` from the repo root.
+
+## Upstream sync
+
+This fork tracks `upstream` (`anomalyco/opencode`) `dev`. Work on `custom` only: the commits on `custom` that are not in `upstream/dev` are this fork's local customizations, and every custom commit message must say why the fork needs it. `dev` and `origin/dev` are fast-forward-only mirrors of `upstream/dev`; never push to `upstream`. This branch model overrides the default-branch guidance above.
+
+- **Before work**: read-only check — fetch `upstream/dev` and compare `custom..upstream/dev`; report new upstream commits without changing branches unless asked to sync.
+- **On sync request**: rebase `custom` onto the latest `upstream/dev`; classify each custom commit as Keep, Adapt, or Drop against the upstream updates, confirming Drop or intent-changing Adapt with the user; push with `--force-with-lease` and fast-forward the `dev` mirrors.
+- **On any exception** (dirty tree, wrong branch, rejected push, non-fast-forwardable mirror, unclassifiable conflict): stop and ask the user.
+
+See `docs/agents/upstream-sync.md`.
