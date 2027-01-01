@@ -1,10 +1,13 @@
 pub(super) mod plugins;
+mod titlebar;
+
+pub(crate) use super::header_fit::HEADER_FIT;
+pub(super) use titlebar::{titlebar_header, titlebar_stamp};
 
 use crate::panels::PanelsHost as _;
 use crate::popup::MenuButton as _;
-use std::cell::Cell;
 
-use super::header_fit::{HeaderFit, Measured};
+use super::header_fit::{FitEntry, FitLru, HeaderFit, Measured};
 use super::narrow::text_w;
 use super::*;
 use crate::session_menu::{Spot, Target};
@@ -22,84 +25,6 @@ const TITLE_GAP: f32 = 2.0;
 /// The key of what plugins' header popovers hang from (Desktop's `Popover.Anchor`, 12 from the
 /// header's end, 10 down, 28 tall): `session-header-anchor`.
 pub(crate) const ANCHOR: &str = "session-header-anchor";
-
-const FIT_KEPT: usize = 16;
-
-#[derive(Clone, Copy)]
-struct FitEntry {
-    key: u64,
-    actions_ctx: u64,
-    widths_key: u64,
-    title_w: f32,
-    project_w: f32,
-    worktree_w: Option<f32>,
-    fit: HeaderFit,
-    info_stamp_deps: u64,
-    info_hash: u64,
-}
-
-impl FitEntry {
-    const EMPTY: Self = Self {
-        key: 0,
-        actions_ctx: 0,
-        widths_key: 0,
-        title_w: 0.0,
-        project_w: 0.0,
-        worktree_w: None,
-        fit: HeaderFit::Full,
-        info_stamp_deps: 0,
-        info_hash: 0,
-    };
-}
-
-/// Per-window bounded inline LRU of settled session header fits (`createSessionHeaderFit`).
-#[derive(Clone, Copy)]
-pub(crate) struct FitLru {
-    entries: [FitEntry; FIT_KEPT],
-    len: u8,
-}
-
-impl Default for FitLru {
-    fn default() -> Self { Self::new() }
-}
-
-impl FitLru {
-    const fn new() -> Self {
-        Self { entries: [FitEntry::EMPTY; FIT_KEPT], len: 0 }
-    }
-
-    fn key_of(server: &str, id: &str) -> u64 {
-        use std::hash::{DefaultHasher, Hash, Hasher};
-        let mut h = DefaultHasher::new();
-        (server, id).hash(&mut h);
-        h.finish().max(1)
-    }
-
-    fn find(&self, key: u64) -> Option<FitEntry> {
-        let slice = &self.entries[..usize::from(self.len)];
-        slice.iter().rev().find(|e| e.key == key).copied()
-    }
-
-    fn upsert(&mut self, entry: FitEntry) {
-        let len = usize::from(self.len);
-        if let Some(pos) = self.entries[..len].iter().position(|e| e.key == entry.key) {
-            self.entries[pos] = entry;
-            if pos + 1 < len {
-                self.entries[pos..len].rotate_left(1);
-            }
-            return;
-        }
-        if len < FIT_KEPT {
-            self.entries[len] = entry;
-            self.len += 1;
-        } else {
-            self.entries.copy_within(1.., 0);
-            self.entries[FIT_KEPT - 1] = entry;
-        }
-    }
-}
-
-pub(crate) static HEADER_FIT: opencode_kernel::Slot<Cell<FitLru>> = opencode_kernel::Slot::new();
 
 fn ancestors<'a>(s: &'a App, info: &'a SessionInfo) -> Vec<&'a SessionInfo> {
     let mut trail = Vec::new();
@@ -240,11 +165,25 @@ pub(super) fn header_with_context(
     animate_side_slot: bool,
     precomputed_ctx: Option<plugins::ContextSnapshot>,
 ) -> El {
+    header_region(s, p, info, t, toggle_in_strip, animate_side_slot, precomputed_ctx, None)
+}
+
+fn header_region(
+    s: &App,
+    p: &Pal,
+    info: Option<&SessionInfo>,
+    t: Option<&Transcript>,
+    toggle_in_strip: bool,
+    animate_side_slot: bool,
+    precomputed_ctx: Option<plugins::ContextSnapshot>,
+    titlebar_indent: Option<f32>,
+) -> El {
     let c = super::chrome::chrome();
     // Stays `region_with` inside `session-header-overlay`'s pinned sibling `RetainedRegion`
     // (`SESSION_OVERLAY_REGIONS`) so it never nests retained regions or propagates `has_retained`
     // onto `session-content-{target}`, while active-family `session.usage.updated` ticks splice
-    // only this header and rebuild `session-header-ctx-{target}`.
+    // only this header and rebuild `session-header-ctx-{target}`. In the Windows side-tab titlebar
+    // it sits inside the cached `"titlebar"` region instead.
     let ctx_snap = precomputed_ctx.or_else(|| info.map(|i| plugins::context_snapshot(s, &i.id, t)));
     let launch = info.is_some_and(|i| launching(s, i));
     let info_hash = info.map(|i| header_info_hash(s, i));
@@ -263,6 +202,7 @@ pub(super) fn header_with_context(
         crate::servers::runtime::active_server_semantic_stamp(s),
         info_hash,
         toggle_in_strip,
+        titlebar_indent.map(f32::to_bits),
         (
             plugins::version(s),
             ctx_snap.map(|snap| snap.stamp),
@@ -280,6 +220,7 @@ pub(super) fn header_with_context(
                 plugins: ctx_snap,
                 info_hash,
                 resizing,
+                titlebar_indent,
             };
             col().w_full().child(header_in_with_toggle(s, p, info, t, "", context))
         })
@@ -301,6 +242,7 @@ pub(crate) fn header_in(s: &App, p: &Pal, info: Option<&SessionInfo>, t: Option<
         plugins: None,
         info_hash: None,
         resizing: header_resizing(s),
+        titlebar_indent: None,
     };
     header_in_with_toggle(s, p, info, t, scope, context)
 }
@@ -312,6 +254,9 @@ struct HeaderContext {
     plugins: Option<plugins::ContextSnapshot>,
     info_hash: Option<u64>,
     resizing: bool,
+    /// `Some(indent)` when the header is laid out inside the Windows side-tab titlebar row; the
+    /// indent sits before the crumbs so they line up with the main content's left edge.
+    titlebar_indent: Option<f32>,
 }
 
 /// Whether a pane divider or the sidebar is being dragged live: the header's trailing items
@@ -338,8 +283,10 @@ fn header_in_with_toggle(
         plugins: precomputed_ctx,
         info_hash,
         resizing,
+        titlebar_indent,
     } = context;
-    let reserve_side = !toggle_in_strip && s.fixture_run.stage.is_none();
+    let in_titlebar = titlebar_indent.is_some();
+    let reserve_side = !toggle_in_strip && s.fixture_run.stage.is_none() && !in_titlebar;
     let inset_end = if s.tab_layout().has_sidebar() { 10.0 } else { 12.0 };
     let status_el = crate::session_state::status(s, p);
     let find_el = crate::find::bar(s, p);
@@ -347,8 +294,8 @@ fn header_in_with_toggle(
     let project = info.and_then(|i| s.project_for_session_in(i, dir.unwrap_or(&i.directory)));
     let proj = dir.filter(|d| !opencode_kit::path::is_scratch(d)).map(|d| super::project_or_dir(project, d));
     let worktree = info.filter(|i| i.parent.is_none()).and(dir).and_then(|d| super::location::worktree_name(s, project, d));
-    let actions_ctx = header_actions_ctx(s, reserve_side, inset_end, status_el.is_some(), find_el.is_some());
-    let fit = fit(s, info, proj.as_deref().unwrap_or_default(), worktree.as_deref(), actions_ctx, scope);
+    let actions_ctx = header_actions_ctx(s, reserve_side, inset_end, status_el.is_some(), find_el.is_some(), titlebar_indent);
+    let fit = fit(s, info, proj.as_deref().unwrap_or_default(), worktree.as_deref(), actions_ctx, scope, titlebar_indent);
     let compact = fit.compact();
 
     let build_crumbs = || {
@@ -483,8 +430,8 @@ fn header_in_with_toggle(
     let mut bar = row()
         .key(header_key(scope))
         .w_full()
-        .h(48.0)
-        .pl(10.0)
+        .h(if in_titlebar { super::chrome::chrome().row_h } else { 48.0 })
+        .pl(if in_titlebar { 0.0 } else { 10.0 })
         .pr(inset_end)
         .center_y();
     // While a pane divider or the sidebar is dragged, the width changes live every frame; spring
@@ -497,15 +444,33 @@ fn header_in_with_toggle(
     } else {
         bar.motion(crate::panels::view::SIDE_SPRING)
     };
+    let anchor_top = if in_titlebar { ((super::chrome::chrome().row_h - 28.0) / 2.0).max(0.0) } else { 10.0 };
     let bar = bar
         .child(collapsed_slot(s))
+        .children(titlebar_indent.map(|indent| header_titlebar_indent(s, indent)))
         .child(crumbs)
         .child(actions)
-        .children(scope.is_empty().then(|| el().key(ANCHOR).size(0.0, 28.0).pin(None, Some(10.0), Some(inset_end), None)));
+        .children(scope.is_empty().then(|| el().key(ANCHOR).size(0.0, 28.0).pin(None, Some(anchor_top), Some(inset_end), None)));
     let bar = if super::chrome::chrome().sidebar_header() { bar.window_drag_thresholded() } else { bar };
     // Mounted as a pinned top overlay sibling of `timeline-area` (while non-sticky `header-spacer`
     // holds 48 pt clearance inside `scroll-{id}`; clamped sticky headers carry their own backdrop).
+    // Inside the Windows side-tab titlebar it rides the titlebar row instead: the page then keeps
+    // no header overlay and no top clearance, and the timeline starts right under the titlebar.
     bar
+}
+
+/// The indent before the titlebar-hosted header's crumbs. It follows `SidebarLive::header_indent`
+/// live: drags and resting snaps write the current width, and the dock flight writes the aside's
+/// animated laid-out width on each layout frame, so the crumbs move with the main panel instead
+/// of trailing behind the pointer.
+fn header_titlebar_indent(s: &App, indent: f32) -> El {
+    let base = el().key("header-titlebar-indent").w(indent).shrink_by(0.0).h(28.0);
+    match s.kernel.slots.try_untracked(&super::sidebar::SIDEBAR_LIVE) {
+        // Unsmoothed: the dock flight writes the aside's already-animated width into
+        // `header_indent` each layout, and drags snap it, so no second spring is applied here.
+        Some(lv) => base.live_width(&lv.header_indent),
+        None => base,
+    }
 }
 
 /// Every fit pass reads the same launch phase, even after the draft has left the layout.
@@ -565,7 +530,7 @@ fn quantized_width(key: &str) -> f32 {
         .map_or(0.0, |w| w as f32)
 }
 
-fn header_actions_ctx(s: &App, reserve_side: bool, inset_end: f32, has_status: bool, has_find: bool) -> u64 {
+fn header_actions_ctx(s: &App, reserve_side: bool, inset_end: f32, has_status: bool, has_find: bool, titlebar_indent: Option<f32>) -> u64 {
     use std::hash::{Hash, Hasher};
     let c = super::chrome::chrome();
     let mut h = rustc_hash::FxHasher::default();
@@ -578,8 +543,7 @@ fn header_actions_ctx(s: &App, reserve_side: bool, inset_end: f32, has_status: b
         s.narrow(),
         inset_end.to_bits(),
         reserve_side,
-        has_status,
-        has_find,
+        (has_status, has_find, titlebar_indent.map(f32::to_bits)),
         plugins::version(s),
         // Key on registered `session.header` slots rather than `header_surfaces_version` so live
         // slot updates re-render in place without resetting a settled `HeaderFit` back to `Full`.
@@ -614,6 +578,7 @@ fn fit(
     worktree: Option<&str>,
     actions_ctx: u64,
     scope: &str,
+    titlebar_indent: Option<f32>,
 ) -> HeaderFit {
     let Some(info) = info else { return HeaderFit::Full };
     let is_subagent = info.parent.is_some();
@@ -684,9 +649,15 @@ fn fit(
         let toggle = sidebar::collapsed_width(s);
         let inset_end = if s.tab_layout().has_sidebar() { 10.0 } else { 12.0 };
         let saved = match state { HeaderFit::Compact { saved, .. } => saved, _ => 0.0 };
+        let indent = titlebar_indent.unwrap_or(0.0);
         let reserved = 10.0 + inset_end + toggle + 6.0 + actions + title_w + saved;
         if rune::memo::layout_with(&hdr_key, move |r| {
-            sanitize_width(r[2]).is_some_and(|w| (w - 22.0) * 0.6 <= w - reserved)
+            sanitize_width(r[2]).is_some_and(|w| {
+                // Inside the titlebar the row starts with the indent instead of the overlay's 10 pt
+                // padding: measure the room the indent leaves, keeping the overlay's own offset.
+                let w = w - indent + if titlebar_indent.is_some() { 10.0 } else { 0.0 };
+                (w - 22.0) * 0.6 <= w - reserved
+            })
         })
         .unwrap_or(false)
         {

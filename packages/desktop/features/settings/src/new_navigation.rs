@@ -10,7 +10,7 @@ named_enum! {
     NavMode {
         Tabs => "tabs", "navigation.setting.mode.tabs",
         Sessions => "sessions", "rune.navigation.mode.sidebar",
-    } default Tabs
+    } default Sessions
 }
 
 named_enum! {
@@ -137,11 +137,13 @@ pub struct NavigationSettings {
     pub running_at_bottom: bool,
 }
 
-/// Desktop defaults to Tabs, matching `TabLayout::Horizontal`; the Sidebar defaults to Recent.
+/// This fork defaults to the Sessions sidebar (side tabs, `TabLayout::Vertical`), matching the
+/// Claude Code desktop layout; an explicitly saved `"tabs"` mode still opens top tabs. The
+/// Sidebar defaults to Recent.
 impl Default for NavigationSettings {
     fn default() -> Self {
         Self {
-            mode: NavMode::Tabs,
+            mode: NavMode::Sessions,
             sidebar_sort: SidebarSort::Recent,
             group_by: GroupBy::None,
             manual_group_by: ManualGroupBy::None,

@@ -58,6 +58,7 @@ pub(super) use window_slots::resolve_window_slots;
 pub use composer::*;
 pub(crate) use draft::*;
 pub(crate) use header::*;
+pub(crate) use titlebar::session_in_titlebar;
 pub(crate) use home::{home, home_modifiers};
 #[cfg(feature = "stories")]
 pub(crate) use home::session_row;
@@ -425,6 +426,8 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     let sidebar_drag = *s.gestures.sidebar_drag;
     let sidebar_dragging = matches!(sidebar_drag, sidebar::Resize::Dragging(_));
     let side_tabs = s.shows_sidebar();
+    // Windows side tabs: the session header rides the titlebar row (no overlay, rounded panel top).
+    let header_in_titlebar = titlebar::session_in_titlebar(s);
     // A narrow window's panel runs edge to edge, 1 pt clear for its outline (`--shell-inline-inset`).
     let inset = if s.narrow() { 1.0 } else { 8.0 };
     let open = *s.sidebar_open && side_tabs;
@@ -528,7 +531,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
             if switching { frame.raise() } else { frame }
         } else if switching { frame.motion(GLIDE).raise() } else { frame.motion(crate::panels::view::SIDE_SPRING).motion_snaps() }
     };
-    let top_r = if !s.narrow() && !s.settings_open() && session::pose::timeline_owns_pose(s).is_some() { 0.0 } else { 10.0 };
+    let top_r = if !s.narrow() && !s.settings_open() && !header_in_titlebar && session::pose::timeline_owns_pose(s).is_some() { 0.0 } else { 10.0 };
     let bottom_switcher_shown = chrome().bottom && kb <= 0.0 && !kb_resizes;
     let drop_bot_r = if sb.narrow_bleed_x { 0.0 } else { 10.0 };
     let bot_r = if sb.narrow_bleed_x || (!bottom_switcher_shown && crate::surfaces::files::narrow_owns_pose(s)) { 0.0 } else { 10.0 };
@@ -609,6 +612,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
         let mc = col().key("main-content").transition(rune::Transition::none()).grow(1.0).shrink().min_w(0.0).h_full().paint_contained(main);
         let mc = if hold_w.is_some() { mc.items_end().clip_soft(0.0) } else { mc };
         let mc = if focused_pane { mc.inert().a11y_hidden() } else { mc };
+        let mc = titlebar::track_main_content_left(mc);
         mc.child(panel).child(bottom_spacer)
     };
     // Ground comes from `zoom`, leaving `root` transparent at `0..chrome().row_h` so the
@@ -627,9 +631,11 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
         .children(sidebar::peek(s))
         .child(sidebar_region(s, p))
         .child(hide_covered(main_content))
-        // Toggle review is pinned at the header's trailing edge and painted via `paint_order(1)`;
-        // placing it after `main-content` keeps it out of Tab order ahead of left-side header
-        // controls while leaving layout, stacking, and scroll-bar hover targeting unchanged.
+        // Toggle review is pinned at the header's trailing edge (or, when the Windows side-tab
+        // session header lives in the titlebar, at the titlebar's far right) and painted via
+        // `paint_order(1)`; placing it after `main-content` keeps it out of Tab order ahead of
+        // left-side header controls while leaving layout, stacking, and scroll-bar hover targeting
+        // unchanged.
         .children((!covered).then(|| crate::panels::view::side_toggle(s, p)).flatten().map(|toggle| {
             let btn = match s.active_session_id() {
                 Some(id) if !crate::panels::view::toggle_in_strip(s) && allow_bar_hover => {
@@ -637,9 +643,12 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
                 }
                 _ => toggle.el,
             };
-            crate::shell::focus_mode::wrap_side_toggle(s, p, cx, btn, toggle.top, toggle.right, toggle.resizing)
+            // Titlebar row: rightmost app control, on the slot `session_titlebar_toggle_slot` reserves.
+            let anchored = header_in_titlebar && !crate::panels::view::toggle_in_strip(s);
+            let (top, right, origin) = titlebar::side_toggle_anchor(anchored, toggle.top, toggle.right, main[1]);
+            crate::shell::focus_mode::wrap_side_toggle(s, p, cx, btn, top, right, toggle.resizing)
                 .paint_order(1)
-                .paint_contained([0.0, main[1]])
+                .paint_contained(origin)
         }))
         .child(hide_covered(crate::panels::view::side_region(s, p, win_w, bottom_reserve, main, cx)));
     if focused_pane || leaving_w.is_some() {

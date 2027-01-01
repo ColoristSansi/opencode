@@ -79,6 +79,120 @@ fn narrow_tabs_trigger(s: &App, p: &Pal) -> El {
     rune::memo("narrow-tabs-trigger", h.finish(), || crate::narrow::tabs::trigger(s, p))
 }
 
+/// Whether the routed session's identity header lives in the window titlebar instead of the 48pt
+/// overlay over the timeline: Windows, the side-tab (Sidebar) layout, a wide window, the session
+/// page itself, and a left-to-right interface. Every other page and layout (Home, settings, drafts,
+/// the connection screen, narrow windows, top tabs, macOS/Linux, RTL) keeps the header it had.
+pub(crate) fn session_in_titlebar(s: &App) -> bool {
+    if !cfg!(target_os = "windows") || opencode_i18n::direction() != opencode_i18n::Direction::Ltr {
+        return false;
+    }
+    // Untracked: callers pass the stamp into their cache inputs (`titlebar_band`) and read this
+    // outside subscriptions (`shell`, `session_body`), so no raw route/transcript churn leaks out.
+    let _paused = rune::tracked::Paused::new();
+    if !(s.tab_layout() == TabLayout::Vertical && !s.narrow() && !s.settings_open()) {
+        return false;
+    }
+    let route = rune::Tracked::untracked(&s.route);
+    let Route::Session { id, .. } = &*route else { return false };
+    crate::session_state::view(s, id) == crate::session_state::View::Session
+}
+
+/// `(route session id, displayed transcript target, loading)` of the session whose header the
+/// titlebar hosts, or `None` when [`session_in_titlebar`] is false.
+pub(crate) fn titlebar_session_subject(s: &App) -> Option<(&str, &str, bool)> {
+    if !session_in_titlebar(s) {
+        return None;
+    }
+    let _paused = rune::tracked::Paused::new();
+    let route = rune::Tracked::untracked(&s.route);
+    let Route::Session { id, .. } = &*route else { return None };
+    let displayed = s.displayed_session(id);
+    let loading = s.loading_session(id);
+    Some((id.as_str(), displayed.unwrap_or(id), loading))
+}
+
+/// Points before the caption buttons kept clear at the row's end (matching `WindowTitlebar`'s
+/// default, now explicit so the review toggle pinned by `shell` lands on its reserved slot).
+pub(crate) const SESSION_TITLEBAR_TRAILING_PAD: f32 = 12.0;
+
+/// Where the session header's slot starts on the Windows side-tab titlebar row: leading padding
+/// (`INSET_START - 2`), the 36 pt app menu, a 6 pt gap, the 28 pt sidebar toggle and a 6 pt gap.
+const SESSION_TITLEBAR_SLOT_X: f32 = (super::sidebar::INSET_START - 2.0) + 36.0 + 6.0 + 28.0 + 6.0;
+
+/// The session header's indent past [`SESSION_TITLEBAR_SLOT_X`] so its crumbs line up with the
+/// main content's left edge. `aside_w` is the sidebar's live aside width (`w + GAP_ROOM`): the
+/// panel starts `GAP_ROOM` past it, the shell inset adds 8, and the header text sits 10 in, so
+/// the crumbs belong at `aside_w + 10`.
+pub(crate) fn session_titlebar_indent(aside_w: f32) -> f32 {
+    session_titlebar_indent_raw(aside_w).max(0.0)
+}
+
+/// [`session_titlebar_indent`] before clamping at zero. `SidebarLive::header_indent` holds this
+/// raw value: it dips negative as a closed sidebar's aside settles to its 8 pt gap room, and
+/// `El::live_width` clamps the drawn width at 0. The dock flight writes the aside's animated
+/// laid-out width here each frame, so the crumbs follow the panel edge exactly (one layout
+/// frame behind the aside's own spring), while drags snap it 1:1.
+pub(crate) fn session_titlebar_indent_raw(aside_w: f32) -> f32 {
+    aside_w - super::sidebar::GAP_ROOM + 8.0 + 10.0 - SESSION_TITLEBAR_SLOT_X
+}
+
+/// The current session header indent, from the sidebar's live aside width (which follows the
+/// dock spring and 1:1 drag through `SidebarLive::header_indent`).
+pub(crate) fn session_titlebar_indent_now(s: &App) -> f32 {
+    let aside_w = s
+        .kernel
+        .slots
+        .try_untracked(&super::sidebar::SIDEBAR_LIVE)
+        .map(|lv| lv.aside_w.get())
+        .filter(|w| w.is_finite() && *w > 0.0)
+        .unwrap_or_else(|| s.sidebar_shown_w() + super::sidebar::GAP_ROOM);
+    session_titlebar_indent(aside_w)
+}
+
+/// The review toggle at the titlebar's far right, immediately left of the caption buttons, for
+/// the Windows side-tab session titlebar. While the open side strip owns the toggle
+/// (`toggle_in_strip`) the strip draws it, so the titlebar leaves its slot empty.
+fn session_titlebar_toggle_slot(s: &App) -> Option<El> {
+    if crate::panels::view::toggle_in_strip(s) {
+        return None;
+    }
+    Some(el().key("titlebar-toggle-slot").size(28.0, 28.0).shrink_by(0.0))
+}
+
+/// The titlebar header indent for a main-content left edge at `main_x` (raw, may go negative when
+/// clamped): the crumbs sit 8 (panel inset) + 10 (header inset) points in.
+pub(crate) fn session_titlebar_indent_for_main_x(main_x: f32) -> f32 {
+    main_x + 8.0 + 10.0 - SESSION_TITLEBAR_SLOT_X
+}
+
+/// Keeps `SidebarLive::header_indent` on the main panel's laid-out left edge across live frames
+/// (sidebar drag and dock flight), where no view runs; rest snaps keep it exact otherwise. The
+/// live width lands one layout frame behind the moving panel and `El::live_width` clamps at 0.
+pub(crate) fn track_main_content_left(main_content: El) -> El {
+    main_content.on_layout_tx(|s: &mut App, r: [f32; 4], tx: &mut Tx| {
+        if opencode_i18n::direction() != opencode_i18n::Direction::Ltr {
+            return;
+        }
+        let lv = s.kernel.slots.untracked(&super::sidebar::SIDEBAR_LIVE);
+        if lv.header_indent.set(session_titlebar_indent_for_main_x(r[0])) {
+            tx.live_only();
+        }
+    })
+}
+
+/// Where the floating review toggle anchors: at the titlebar's far right (centred in the row,
+/// [`SESSION_TITLEBAR_TRAILING_PAD`] before the caption buttons) for the Windows side-tab session
+/// titlebar when `anchored`, else its header/strip anchor. Returns `(top, right, paint origin)`.
+pub(crate) fn side_toggle_anchor(anchored: bool, toggle_top: f32, toggle_right: f32, main_top: f32) -> (f32, f32, [f32; 2]) {
+    if anchored {
+        let ch = chrome();
+        (((ch.row_h - 28.0) / 2.0).max(0.0), ch.caption_w + SESSION_TITLEBAR_TRAILING_PAD, [0.0, 0.0])
+    } else {
+        (toggle_top, toggle_right, [0.0, main_top])
+    }
+}
+
 /// The row, where this layout and platform keep one.
 pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
     let chrome = chrome();
@@ -92,6 +206,7 @@ pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
         .height(chrome.row_h)
         .top_padding(chrome.row_pad)
         .leading_padding(leading_pad(top, chrome.caption_row, insets.leading, s.effective_zoom_for(cx.system_text_scale())))
+        .trailing_padding(SESSION_TITLEBAR_TRAILING_PAD)
         .fill(p.bg_deep)
         // Right to left the row runs from the caption buttons, which stay on the right
         // (`titlebar.tsx:192`), as the traffic lights stay on the left.
@@ -137,6 +252,21 @@ pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
             toggle_button(s, p, false, false)
         };
         let mut built = bar.leading(toggle);
+        if session_in_titlebar(s) {
+            // The session identity header occupies the growing middle slot between the leading
+            // controls and the trailing cluster; its crumbs are indented to the main panel's edge.
+            if let Some(items) = crate::plugin_host::titlebar_items(s, p) {
+                built = built.trailing(items);
+            }
+            if let Some(slot) = session_titlebar_toggle_slot(s) {
+                built = built.trailing(slot);
+            }
+            let indent = session_titlebar_indent_now(s);
+            if let Some(header) = super::session::titlebar_header(s, p, indent) {
+                built = built.tabs(header);
+            }
+            return Some(built.build(&crate::palette::kit(p)).role("group").window_drag_thresholded());
+        }
         if let Some(items) = crate::plugin_host::titlebar_items(s, p) {
             let items = match ui_direction() {
                 rune::Direction::Rtl => items.ml(12.0),

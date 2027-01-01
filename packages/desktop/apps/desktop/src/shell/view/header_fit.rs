@@ -3,6 +3,8 @@
 //! (`compact`); only then does the title truncate. A plain state machine fed the widths the
 //! header's pieces had at the last layout, returning the same state when nothing changes.
 
+use std::cell::Cell;
+
 /// The fit, as Desktop's `HeaderFitState`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum HeaderFit {
@@ -84,3 +86,83 @@ impl HeaderFit {
         }
     }
 }
+
+const FIT_KEPT: usize = 16;
+
+/// One session's settled header fit and measured widths in [`FitLru`].
+#[derive(Clone, Copy)]
+pub(super) struct FitEntry {
+    pub(super) key: u64,
+    pub(super) actions_ctx: u64,
+    pub(super) widths_key: u64,
+    pub(super) title_w: f32,
+    pub(super) project_w: f32,
+    pub(super) worktree_w: Option<f32>,
+    pub(super) fit: HeaderFit,
+    pub(super) info_stamp_deps: u64,
+    pub(super) info_hash: u64,
+}
+
+impl FitEntry {
+    pub(super) const EMPTY: Self = Self {
+        key: 0,
+        actions_ctx: 0,
+        widths_key: 0,
+        title_w: 0.0,
+        project_w: 0.0,
+        worktree_w: None,
+        fit: HeaderFit::Full,
+        info_stamp_deps: 0,
+        info_hash: 0,
+    };
+}
+
+/// Per-window bounded inline LRU of settled session header fits (`createSessionHeaderFit`).
+#[derive(Clone, Copy)]
+pub(crate) struct FitLru {
+    entries: [FitEntry; FIT_KEPT],
+    len: u8,
+}
+
+impl Default for FitLru {
+    fn default() -> Self { Self::new() }
+}
+
+impl FitLru {
+    const fn new() -> Self {
+        Self { entries: [FitEntry::EMPTY; FIT_KEPT], len: 0 }
+    }
+
+    pub(super) fn key_of(server: &str, id: &str) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        let mut h = DefaultHasher::new();
+        (server, id).hash(&mut h);
+        h.finish().max(1)
+    }
+
+    pub(super) fn find(&self, key: u64) -> Option<FitEntry> {
+        let slice = &self.entries[..usize::from(self.len)];
+        slice.iter().rev().find(|e| e.key == key).copied()
+    }
+
+    pub(super) fn upsert(&mut self, entry: FitEntry) {
+        let len = usize::from(self.len);
+        if let Some(pos) = self.entries[..len].iter().position(|e| e.key == entry.key) {
+            self.entries[pos] = entry;
+            if pos + 1 < len {
+                self.entries[pos..len].rotate_left(1);
+            }
+            return;
+        }
+        if len < FIT_KEPT {
+            self.entries[len] = entry;
+            self.len += 1;
+        } else {
+            self.entries.copy_within(1.., 0);
+            self.entries[FIT_KEPT - 1] = entry;
+        }
+    }
+}
+
+/// The per-window header fit cache registered in `kernel::build` (keeps `struct App` field count flat).
+pub(crate) static HEADER_FIT: opencode_kernel::Slot<Cell<FitLru>> = opencode_kernel::Slot::new();

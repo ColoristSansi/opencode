@@ -8,6 +8,7 @@ pub(crate) use regions::{
     SESSION_OVERLAY_REGIONS, invalidate_session_header, invalidate_session_jump_controls,
     invalidate_session_jump_controls_for,
 };
+pub(super) use regions::{saved_header_session, titlebar_header};
 
 use opencode_ui::virtual_key::with_prefixed_key;
 use rune_kit::ScrollBar;
@@ -73,14 +74,19 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
     let content_w = session_view::TimelineHost::content_width(s);
     session_view::style::set_content_w(content_w);
     let _render_tier = session_view::style::enter_render_tier(s.render_tier());
+    // On Windows with side tabs the routed session's identity header lives in the window
+    // titlebar instead of a 48pt overlay: the timeline then keeps no top clearance or fade and
+    // starts right under the titlebar.
+    let header_in_titlebar = with_header && super::titlebar::session_in_titlebar(s);
+    let header_overlay_shown = with_header && !header_in_titlebar;
     // Evaluate `toggle_in_strip` outside the regions so panel-resize mutations to `panels::SIDE`
     // do not invalidate the session page while `toggle_in_strip` and `content_w` are unchanged.
-    let toggle_in_strip = with_header
+    let toggle_in_strip = header_overlay_shown
         && crate::panels::view::toggle_in_strip(s)
         && !crate::panels::hold_header_side_slot(s);
     // Capture before `side_region` runs `note_committed` and clears `pane_flight` ahead of
     // `expand_retained`; keep false during `leaving_panel_w` so remounting headers snap.
-    let animate_side_slot = with_header
+    let animate_side_slot = header_overlay_shown
         && s.kernel.slots.untracked(&crate::panels::SIDE).pane_flight.get()
             == crate::panels::state::flight::PaneFlight::Owed
         && crate::panels::leaving_panel_w(s).is_none();
@@ -196,7 +202,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
         displayed,
     );
     let timeline_area_base = (
-        (id, displayed, loading, loading_older, with_header, opening_inert, opening_err, timeline_pose),
+        (id, displayed, loading, loading_older, with_header, header_overlay_shown, opening_inert, opening_err, timeline_pose),
         palette_key,
         locale_id,
         chrome_now,
@@ -242,7 +248,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
                             ),
                         );
                         let lane = session_view::jump::lane(has_pills);
-                        let top = if with_header { session_view::style::HEADER_H } else { 0.0 };
+                        let top = if header_overlay_shown { session_view::style::HEADER_H } else { 0.0 };
                         let scroll_fade = crate::shell::perf::spans::record_opt(
                             perf_spans.as_ref(),
                             crate::shell::perf::spans::VIEW_TIMELINE,
@@ -328,8 +334,9 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page_key: &'static str, w
         opencode_plugin_spec::ShaderTarget::Timeline,
         content,
     );
-    // Keep the header first in Tab order and above the independently cached timeline.
-    let header_overlay = with_header.then(|| {
+    // Keep the header first in Tab order and above the independently cached timeline. When the
+    // header lives in the titlebar (`header_in_titlebar`), the page mounts no overlay at all.
+    let header_overlay = header_overlay_shown.then(|| {
         let mut wrap = col()
             .key("session-header-overlay")
             .pin(Some(0.0), Some(0.0), Some(0.0), None)

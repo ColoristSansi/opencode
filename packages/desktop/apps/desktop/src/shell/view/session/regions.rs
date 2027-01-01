@@ -197,24 +197,11 @@ fn build_header_bar(
     let t = rune::Tracked::untracked(&s.transcripts)
         .get(header_target)
         .filter(|_| !loading);
-    // A session its server hasn't listed yet (a launch offline) is named by what its tab saved.
     let saved = s
         .session_untracked(header_target)
         .is_none()
-        .then(|| {
-            rune::Tracked::untracked(&s.tabs).iter().find(|tab| {
-                tab.id == header_target
-                    && tab.kind == crate::tabs::TabKind::Session
-                    && !tab.title.is_empty()
-            })
-        })
-        .flatten()
-        .map(|tab| SessionInfo {
-            id: SharedStr::from(tab.id.as_str()),
-            title: Box::from(tab.title.as_str()),
-            directory: intern_directory(&tab.directory),
-            ..Default::default()
-        });
+        .then(|| saved_header_session(s, header_target))
+        .flatten();
     let header_ctx = header_plugins::context_snapshot(s, header_target, t);
     header::header_with_context(
         s,
@@ -225,6 +212,44 @@ fn build_header_bar(
         animate_side_slot,
         Some(header_ctx),
     )
+}
+
+/// A session its server hasn't listed yet (a launch offline) is named by what its tab saved.
+/// Shared by the overlay header ([`build_header_bar`]) and the titlebar-hosted header.
+pub(crate) fn saved_header_session(s: &App, header_target: &str) -> Option<SessionInfo> {
+    rune::Tracked::untracked(&s.tabs)
+        .iter()
+        .find(|tab| tab.id == header_target && tab.kind == crate::tabs::TabKind::Session && !tab.title.is_empty())
+        .map(|tab| SessionInfo {
+            id: SharedStr::from(tab.id.as_str()),
+            title: Box::from(tab.title.as_str()),
+            directory: intern_directory(&tab.directory),
+            ..Default::default()
+        })
+}
+
+/// The routed session's identity header for the Windows side-tab titlebar row: the same subject
+/// as [`build_header_bar`] (the listed session, or its saved tab while offline), without the
+/// overlay's pinned/retained wrapper.
+pub(crate) fn titlebar_header(s: &App, p: &Pal, titlebar_indent: f32) -> Option<El> {
+    let (_, header_target, loading) = super::super::titlebar::titlebar_session_subject(s)?;
+    let t = rune::Tracked::untracked(&s.transcripts).get(header_target).filter(|_| !loading);
+    let saved = s
+        .session_untracked(header_target)
+        .is_none()
+        .then(|| saved_header_session(s, header_target))
+        .flatten();
+    let header_ctx = header_plugins::context_snapshot(s, header_target, t);
+    let toggle_in_strip = crate::panels::view::toggle_in_strip(s) && !crate::panels::hold_header_side_slot(s);
+    Some(header::titlebar_header(
+        s,
+        p,
+        s.session_untracked(header_target).or(saved.as_ref()),
+        t,
+        toggle_in_strip,
+        header_ctx,
+        titlebar_indent,
+    ))
 }
 
 /// Mounts the session identity header bar under `host` (`session-header-overlay`) inside a

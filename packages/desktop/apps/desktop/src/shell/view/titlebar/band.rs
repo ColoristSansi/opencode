@@ -16,7 +16,10 @@ use super::super::tab_strip;
 ///
 /// Skips `open_tabs_sessions_stamp` (and top-tabs-only stamps) whenever
 /// `!top && !chrome_now.narrow && *s.sidebar_open`, where the titlebar renders only the app menu
-/// and the open-sidebar toggle.
+/// and the open-sidebar toggle. When the Windows side-tab session header lives in the row
+/// (`session_in_titlebar`), `header::titlebar_stamp` adds the identity header's own non-`Tracked`
+/// inputs (session identity, usage snapshot, plugin slots/popovers, launch/resizing) so usage
+/// ticks and plugin changes rebuild the row while its cache keeps steady frames warm.
 pub(in crate::shell::view) fn titlebar_band(
     s: &App,
     p: &Pal,
@@ -36,6 +39,7 @@ pub(in crate::shell::view) fn titlebar_band(
     let persistent_items = !horizontal && crate::plugin_host::ui::slots::pills::has_persistent_titlebar_items(s);
     let show_titlebar_items = horizontal || persistent_items;
     let include_pins = top && !chrome_now.narrow;
+    let session_stamp = super::session_in_titlebar(s).then(|| super::super::header::titlebar_stamp(s, p));
     let bar_inputs = (
         (p.theme, p.generation, p.dark),
         chrome_now,
@@ -59,6 +63,7 @@ pub(in crate::shell::view) fn titlebar_band(
             show_titlebar_items.then(|| crate::plugin_host::titlebar_surfaces_version(s, true)),
             show_titlebar_items.then(|| crate::plugin_host::ui::tooltip::slot_version_any(s, &["titlebar:"])),
             (!horizontal).then(crate::keymap::overrides::version),
+            session_stamp,
         ),
     );
     let bar = rune::region_with("titlebar", bar_inputs, || {

@@ -176,6 +176,7 @@ pub(crate) fn docked_flight(s: &App) -> bool {
 #[derive(Clone, Copy)]
 struct Pose {
     aside: f32,
+    indent: f32,
     space: f32,
     toggle: [f32; 2],
 }
@@ -184,8 +185,10 @@ impl Pose {
     fn new(w: f32, open: bool) -> Self {
         let width = if open { w } else { 0.0 };
         let dx = chrome().toggle_at(open, w).0 - chrome().toggle_at(false, w).0;
+        let aside = width + GAP_ROOM;
         Self {
-            aside: width + GAP_ROOM,
+            aside,
+            indent: super::super::titlebar::session_titlebar_indent_raw(aside),
             space: chrome().toggle_space(open),
             toggle: [sidebar_direction().apply(dx), 0.0],
         }
@@ -193,12 +196,15 @@ impl Pose {
 
     fn snap(self, lv: &SidebarLive) {
         lv.aside_w.snap(self.aside);
+        lv.header_indent.snap(self.indent);
         lv.space_w.snap(self.space);
         lv.toggle_offset.snap(self.toggle);
     }
 
     fn publish(self, lv: &SidebarLive) {
         lv.aside_w.set(self.aside);
+        // `header_indent` is not published here: the flight's `on_layout_tx` follows the aside's
+        // animated laid-out width frame by frame so the crumbs stay on the main panel's edge.
         lv.space_w.set(self.space);
         lv.toggle_offset.set(self.toggle);
     }
@@ -227,6 +233,7 @@ pub(super) fn width(s: &App, node: El, w: f32, open: bool) -> El {
         }
         let width = if open { w } else { 0.0 } + GAP_ROOM;
         lv.aside_w.snap(width);
+        lv.header_indent.snap(super::super::titlebar::session_titlebar_indent_raw(width));
         let node = node.w(width);
         if open && matches!(*s.gestures.sidebar_drag, Resize::Dragging(_)) {
             node.live_width(&lv.aside_w)

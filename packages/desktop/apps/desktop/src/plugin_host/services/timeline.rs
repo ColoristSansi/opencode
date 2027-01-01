@@ -650,6 +650,8 @@ pub fn poll(app: &mut App, tx: &mut Tx) -> bool {
             }
             let top = if app.narrow() {
                 0.0
+            } else if crate::view::session_in_titlebar(app) {
+                session_view::style::timeline_top()
             } else {
                 session_view::style::HEADER_H + session_view::style::timeline_top()
             };

@@ -230,6 +230,10 @@ pub(crate) struct SidebarLive {
     pub(crate) drag: std::cell::Cell<SplitDragState>,
     /// `sidebar` aside width (`w + GAP_ROOM`).
     pub(crate) aside_w: rune::Live<f32>,
+    /// Indent (pt) of the Windows side-tab titlebar's session header past its leading controls,
+    /// derived from `aside_w` so the crumbs keep on the main panel's left edge through the dock
+    /// spring and 1:1 drag.
+    pub(crate) header_indent: rune::Live<f32>,
     /// `sidebar-inner` surface width (`w + peek_gap`).
     pub(crate) inner_w: rune::Live<f32>,
     /// Space the header reserves for the toggle at the collapsed end of the flight.
@@ -246,6 +250,7 @@ impl Default for SidebarLive {
             dock: dock::Dock::default(),
             drag: std::cell::Cell::new(SplitDragState::Idle),
             aside_w: rune::Live::new(SIDEBAR_W + GAP_ROOM),
+            header_indent: rune::Live::new(super::titlebar::session_titlebar_indent_raw(SIDEBAR_W + GAP_ROOM)),
             inner_w: rune::Live::new(SIDEBAR_W),
             space_w: rune::Live::new(0.0),
             toggle_offset: rune::Live::new([0.0, 0.0]),
@@ -519,6 +524,7 @@ fn snap_sidebar_live(s: &App, width: f32, drag_from: Option<f32>) {
     let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);
     let peek_gap = if s.peek_state().shown() { GAP_ROOM } else { 0.0 };
     lv.aside_w.snap(width + GAP_ROOM);
+    lv.header_indent.snap(super::titlebar::session_titlebar_indent_raw(width + GAP_ROOM));
     lv.inner_w.snap(width + peek_gap);
     let dx = drag_from.map_or(0.0, |from| sidebar_direction().apply(width - from));
     lv.toggle_offset.snap([dx, 0.0]);
