@@ -112,13 +112,23 @@ pub(crate) fn titlebar_session_subject(s: &App) -> Option<(&str, &str, bool)> {
     Some((id.as_str(), displayed.unwrap_or(id), loading))
 }
 
+/// The titlebar row's gap between its leading controls, the growing session slot and trailing
+/// controls (explicit so the header padding below and the slot geometry stay in step).
+pub(crate) const TITLEBAR_GAP: f32 = 6.0;
+
 /// Points before the caption buttons kept clear at the row's end (matching `WindowTitlebar`'s
 /// default, now explicit so the review toggle pinned by `shell` lands on its reserved slot).
 pub(crate) const SESSION_TITLEBAR_TRAILING_PAD: f32 = 12.0;
 
+/// Right padding of the header row inside the session titlebar: the last header action (Session
+/// details) sits `SESSION_TITLEBAR_HEADER_PAD + TITLEBAR_GAP` = 8 pt before the review toggle,
+/// matching the header actions' own 8 pt gaps.
+pub(crate) const SESSION_TITLEBAR_HEADER_PAD: f32 = 2.0;
+
 /// Where the session header's slot starts on the Windows side-tab titlebar row: leading padding
-/// (`INSET_START - 2`), the 36 pt app menu, a 6 pt gap, the 28 pt sidebar toggle and a 6 pt gap.
-const SESSION_TITLEBAR_SLOT_X: f32 = (super::sidebar::INSET_START - 2.0) + 36.0 + 6.0 + 28.0 + 6.0;
+/// (`INSET_START - 2`), the 36 pt app menu, a [`TITLEBAR_GAP`], the 28 pt sidebar toggle and
+/// another [`TITLEBAR_GAP`].
+const SESSION_TITLEBAR_SLOT_X: f32 = (super::sidebar::INSET_START - 2.0) + 36.0 + TITLEBAR_GAP + 28.0 + TITLEBAR_GAP;
 
 /// The session header's indent past [`SESSION_TITLEBAR_SLOT_X`] so its crumbs line up with the
 /// main content's left edge. `aside_w` is the sidebar's live aside width (`w + GAP_ROOM`): the
@@ -207,6 +217,7 @@ pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
         .top_padding(chrome.row_pad)
         .leading_padding(leading_pad(top, chrome.caption_row, insets.leading, s.effective_zoom_for(cx.system_text_scale())))
         .trailing_padding(SESSION_TITLEBAR_TRAILING_PAD)
+        .gap(TITLEBAR_GAP)
         .fill(p.bg_deep)
         // Right to left the row runs from the caption buttons, which stay on the right
         // (`titlebar.tsx:192`), as the traffic lights stay on the left.

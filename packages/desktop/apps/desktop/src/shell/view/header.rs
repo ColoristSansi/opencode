@@ -287,7 +287,15 @@ fn header_in_with_toggle(
     } = context;
     let in_titlebar = titlebar_indent.is_some();
     let reserve_side = !toggle_in_strip && s.fixture_run.stage.is_none() && !in_titlebar;
-    let inset_end = if s.tab_layout().has_sidebar() { 10.0 } else { 12.0 };
+    let inset_end = if in_titlebar {
+        // The review toggle follows this row's last action in the titlebar's trailing cluster
+        // (`TITLEBAR_GAP` after the slot): pad so the two boxes sit 8 pt apart like the actions.
+        super::titlebar::SESSION_TITLEBAR_HEADER_PAD
+    } else if s.tab_layout().has_sidebar() {
+        10.0
+    } else {
+        12.0
+    };
     let status_el = crate::session_state::status(s, p);
     let find_el = crate::find::bar(s, p);
     let dir = info.map(|i| s.queue.starts.directory(&i.id).unwrap_or(&i.directory));
@@ -418,8 +426,10 @@ fn header_in_with_toggle(
         .children(find_el.map(|bar| bar.shrink().min_w(0.0)))
         .children(slots)
         // Pulled back over its gap, so with the side region open it takes no room at all: the
-        // actions end 12 from the header's end, as Desktop's do.
-        .children(s.fixture_run.stage.is_none().then(|| {
+        // actions end 12 from the header's end, as Desktop's do. In the titlebar row the review
+        // toggle lives at the titlebar's far right instead, so the header mounts no side slot
+        // (otherwise its 8 pt gap before the zero-width slot widened details -> toggle to 24 pt).
+        .children((!in_titlebar && s.fixture_run.stage.is_none()).then(|| {
             let slot = el().key("header-side-slot").ml(-8.0).h(28.0);
             if scope.is_empty() {
                 crate::panels::view::header_slot_width(s, reserve_side, animate_side_slot, slot)
