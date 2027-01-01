@@ -251,3 +251,7 @@ Default five-role vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Appearance map
+
+Desktop (OpenCode Rune) layout, theme and style map in Chinese: `docs/ui/APPEARANCE-MAP.md`. Backed by a local graphify graph in `graphify-out/` (git-ignored; scan scope fixed in `.graphifyignore`). After code changes run `graphify update .` from the repo root.

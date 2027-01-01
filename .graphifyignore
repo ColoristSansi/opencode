@@ -1,0 +1,67 @@
+# graphify 扫描范围：OpenCode (Rune) 桌面应用的外观核心子集
+# 用法见 docs/ui/APPEARANCE-MAP.md；/graphify 与 graphify update 依此限定范围。
+# 默认忽略全部，再逐层放行需要的目录与文件。
+
+/*
+!/AGENTS.md
+!/packages/
+/packages/*
+!/packages/desktop/
+!/packages/ui/
+
+# packages/desktop：只保留外观相关目录与说明文档
+/packages/desktop/*
+!/packages/desktop/*.md
+!/packages/desktop/crates/
+!/packages/desktop/apps/
+!/packages/desktop/features/
+!/packages/desktop/plugins/
+!/packages/desktop/docs/
+
+# desktop/crates：只保留 UI、样式、主题相关 crate
+/packages/desktop/crates/*
+!/packages/desktop/crates/opencode-ui/
+!/packages/desktop/crates/session-view/
+!/packages/desktop/crates/opencode-kit/
+!/packages/desktop/crates/opencode-pickers/
+!/packages/desktop/crates/opencode-code-view/
+!/packages/desktop/crates/terminal/
+!/packages/desktop/crates/browser-pane/
+
+# desktop/apps：只保留 apps/desktop 的源码、主题工具与主题资产
+/packages/desktop/apps/*
+!/packages/desktop/apps/desktop/
+/packages/desktop/apps/desktop/*
+!/packages/desktop/apps/desktop/*.md
+!/packages/desktop/apps/desktop/src/
+!/packages/desktop/apps/desktop/tools/
+!/packages/desktop/apps/desktop/assets/
+/packages/desktop/apps/desktop/assets/*
+!/packages/desktop/apps/desktop/assets/theme.json
+!/packages/desktop/apps/desktop/assets/themes.json
+
+# desktop/plugins：只保留 rune-ui 插件
+/packages/desktop/plugins/*
+!/packages/desktop/plugins/rune-ui/
+
+# packages/ui：只保留主题源文件与样式
+/packages/ui/*
+!/packages/ui/*.md
+!/packages/ui/src/
+/packages/ui/src/*
+!/packages/ui/src/theme/
+!/packages/ui/src/styles/
+
+# 图片与音频资产不参与建图
+*.png
+*.ico
+*.icns
+*.wav
+*.jpg
+*.jpeg
+*.webp
+*.gif
+
+# 与外观地图无关的说明文档/配图
+/packages/desktop/THIRD_PARTY_NOTICES.md
+/packages/desktop/docs/assets/
