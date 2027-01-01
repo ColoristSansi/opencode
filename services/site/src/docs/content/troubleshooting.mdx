@@ -162,6 +162,7 @@ opencode
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Base URL. Logs go to `<endpoint>/v1/logs` and traces to `<endpoint>/v1/traces`. Unset turns export off.        |
 | `OTEL_EXPORTER_OTLP_HEADERS`  | Comma-separated `key=value` headers sent with every export, such as an API key.                                |
 | `OTEL_RESOURCE_ATTRIBUTES`    | Comma-separated, URL-encoded `key=value` attributes added to every record. One malformed entry drops them all. |
+| `OTEL_LOG_TOOL_DETAILS`       | Set to `1` or `true` to include truncated shell commands (`opencode.shell.command`) on spans. Off by default.  |
 
 Every record also carries `service.name` (`opencode`), `service.version`, `deployment.environment.name` (the release
 channel), `opencode.client`, and `opencode.run`, the same run ID as in the log file.
