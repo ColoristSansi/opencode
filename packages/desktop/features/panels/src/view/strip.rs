@@ -163,7 +163,7 @@ fn prepare_tab_bar(
     // staying at its end, and each edge feathers by as much as is scrolled past it, up to 24
     // (`tab-strip-scroll.ts`).
     let keys = pane_keys(pane);
-    let controls = pane == SessionPane::Bottom || reserve_toggle;
+    let controls = pane == SessionPane::Bottom || (reserve_toggle && !host.pinned_review_toggle());
     let lead_inset = if pane == SessionPane::Side && !compact { host.panel_chrome().lead_inset } else { 0.0 };
     let room = pane_w - 24.0 - lead_inset - if controls { 36.0 } else { 0.0 } - 36.0 - layout_reserve;
     let new_natural = new_tab_natural();
@@ -505,7 +505,7 @@ fn tab_bar_inner(host: &dyn PanelsHost, ops: &dyn TabBarOps, p: &Pal, args: TabB
     let add_btn = ops.wire_add(add_tab_button_face(p, prep.keys, prep.menu_open), pane);
     let trailing = if pane == SessionPane::Bottom {
         Some(ops.wire_trailing(bottom_hide_button_face(p), true))
-    } else if reserve_toggle {
+    } else if reserve_toggle && !host.pinned_review_toggle() {
         let tray = host.layout_tray();
         let slot = side_toggle_slot_face(prep.toggle_in_strip, tray);
         Some(if prep.toggle_in_strip { ops.wire_trailing(slot, false) } else { slot })

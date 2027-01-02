@@ -188,10 +188,13 @@ impl PanelsHost for App {
             return (Vec::new(), 0.0);
         }
         match crate::shell::focus_mode::layout_buttons::full_panel_button(self, p) {
-            // 28 pt button plus the 8 pt controls gap before the review toggle slot.
-            Some(button) => (vec![button], 36.0),
+            Some(button) => (vec![button], 28.0 + 8.0),
             None => (Vec::new(), 0.0),
         }
+    }
+
+    fn pinned_review_toggle(&self) -> bool {
+        crate::shell::focus_mode::layout_buttons::pinned_layout_buttons(self)
     }
 
     fn side_layout_controls_stamp(&self) -> u64 {

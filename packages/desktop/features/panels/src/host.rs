@@ -111,6 +111,12 @@ pub trait PanelsHost: opencode_kernel::AppEnv {
     fn side_layout_controls_stamp(&self) -> u64 {
         0
     }
+    /// Whether the review toggle stays pinned in the Windows side-tab session titlebar while the
+    /// side panel is open (Experimental › Full panel): the side strip then reserves no
+    /// `side-toggle-slot` and [`toggle_in_strip`](crate::view::toggle_in_strip) stays off.
+    fn pinned_review_toggle(&self) -> bool {
+        false
+    }
     /// Handles pressing the panel toggle when the host owns 3-state layout toggling. Returns `true`
     /// when handled; otherwise the toggle falls back to opening/closing the side region.
     fn toggle_panel_layout(&mut self, _from_toggle: bool, _tx: &mut Tx) -> bool {

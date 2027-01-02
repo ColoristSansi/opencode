@@ -122,11 +122,13 @@ fn side_toggle_shown(host: &dyn PanelsHost) -> bool {
 /// Whether the open side region's first strip reserves the toggle's slot and Tab stop instead of
 /// the chat header (`opencode#65213`, `UP-131`). Returns `false` when the open `Side` pane is a
 /// chromeless sole-tab compact strip so the chat header reserves `header-side-slot` beside the
-/// sliding toggle.
+/// sliding toggle, and when the host pins the review toggle in the titlebar (`pinned_review_toggle`,
+/// Experimental › Full panel in the Windows side-tab titlebar layout).
 /// Like [`toggle_in_strip`], ignoring `side_open(host)` so retained closed side bodies hash and
 /// render the same toggle-slot flag they use when open without duplicating the condition.
 pub(super) fn toggle_in_strip_when_open(host: &dyn PanelsHost) -> bool {
-    side_toggle_shown(host)
+    !host.pinned_review_toggle()
+        && side_toggle_shown(host)
         && !crate::width::side_bar_hidden(host)
         && session_row_available(host, host.side().laid_w.get()) > 0.0
 }
@@ -143,7 +145,7 @@ fn side_toggle_shell(host: &dyn PanelsHost, p: &Pal) -> Option<SideToggle> {
     let open = side_open(host);
     let expanded = open && host.timeline_hidden();
     let laid_w = host.side().laid_w.get();
-    let in_strip = open && !crate::width::side_bar_hidden(host) && session_row_available(host, laid_w) > 0.0;
+    let in_strip = open && toggle_in_strip_when_open(host);
     // On the session header's and strip's centre line, 12 pt inside the card's end edge (`8 + 12 = 20`).
     // When the side region is open without a tab bar (sole-tab compact strip), slide inward on
     // `SIDE_SPRING` along the chat panel's end edge (never when expanded full width).

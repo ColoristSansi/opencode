@@ -120,13 +120,13 @@ pub(crate) const TITLEBAR_GAP: f32 = 6.0;
 /// default, now explicit so the review toggle pinned by `shell` lands on its reserved slot).
 pub(crate) const SESSION_TITLEBAR_TRAILING_PAD: f32 = 12.0;
 
-/// The gap between adjacent controls in the session titlebar's trailing cluster (plugin titlebar
-/// items, the pinned Split view button and the review toggle slot), matching the header actions.
+/// The standard gap between adjacent controls in the session titlebar's right side (header
+/// actions, and the last header action to the trailing review toggle cluster).
 pub(crate) const SESSION_TITLEBAR_CONTROL_GAP: f32 = 8.0;
 
 /// Right padding of the header row inside the session titlebar: the last header action (Session
 /// details) sits `SESSION_TITLEBAR_HEADER_PAD + TITLEBAR_GAP` = [`SESSION_TITLEBAR_CONTROL_GAP`]
-/// before the trailing cluster (and the review toggle), matching the header actions' own gaps.
+/// before the trailing review toggle slot, matching the header actions' own gaps.
 pub(crate) const SESSION_TITLEBAR_HEADER_PAD: f32 = SESSION_TITLEBAR_CONTROL_GAP - TITLEBAR_GAP;
 
 /// Where the session header's slot starts on the Windows side-tab titlebar row: leading padding
@@ -165,10 +165,11 @@ pub(crate) fn session_titlebar_indent_now(s: &App) -> f32 {
 }
 
 /// The review toggle at the titlebar's far right, immediately left of the caption buttons, for
-/// the Windows side-tab session titlebar. While the open side strip owns the toggle
-/// (`toggle_in_strip`) the strip draws it, so the titlebar leaves its slot empty.
+/// the Windows side-tab session titlebar. In non-pinned layouts the open side strip takes the
+/// toggle over (`toggle_in_strip`), so the titlebar leaves its slot empty; with Experimental ›
+/// Full panel the toggle stays pinned here whether the side panel is closed, split or full.
 fn session_titlebar_toggle_slot(s: &App) -> Option<El> {
-    if crate::panels::view::toggle_in_strip(s) {
+    if !crate::shell::focus_mode::layout_buttons::pinned_layout_buttons(s) && crate::panels::view::toggle_in_strip(s) {
         return None;
     }
     Some(el().key("titlebar-toggle-slot").size(28.0, 28.0).shrink_by(0.0))
@@ -269,22 +270,13 @@ pub(super) fn titlebar(s: &App, p: &Pal, cx: &mut Cx<App>) -> Option<El> {
         let mut built = bar.leading(toggle);
         if session_in_titlebar(s) {
             // The session identity header occupies the growing middle slot between the leading
-            // controls and the trailing cluster; its crumbs are indented to the main panel's edge.
-            let items = crate::plugin_host::titlebar_items(s, p);
-            let toggle_slot = session_titlebar_toggle_slot(s);
-            if let Some(split) = crate::shell::focus_mode::layout_buttons::split_view_button(s, p) {
-                // Experimental › Full panel pins Split view left of the review toggle; the cluster
-                // keeps the header's 8 pt spacing between plugin items, Split view and the toggle.
-                let mut parts = Vec::with_capacity(3);
-                if let Some(items) = items { parts.push(items); }
-                parts.push(split);
-                if let Some(slot) = toggle_slot { parts.push(slot); }
-                built = built.trailing(row().key("session-titlebar-trailing").gap(SESSION_TITLEBAR_CONTROL_GAP).center_y().children(parts));
-            } else {
-                // Without Full panel the trailing children stay direct so the titlebar is
-                // pixel-identical to the pre-experiment layout (row gap between items and slot).
-                if let Some(items) = items { built = built.trailing(items); }
-                if let Some(slot) = toggle_slot { built = built.trailing(slot); }
+            // controls and the trailing review toggle slot; its crumbs are indented to the main
+            // panel's edge. With Experimental › Full panel the review toggle stays pinned here.
+            if let Some(items) = crate::plugin_host::titlebar_items(s, p) {
+                built = built.trailing(items);
+            }
+            if let Some(slot) = session_titlebar_toggle_slot(s) {
+                built = built.trailing(slot);
             }
             let indent = session_titlebar_indent_now(s);
             if let Some(header) = super::session::titlebar_header(s, p, indent) {

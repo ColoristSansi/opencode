@@ -644,7 +644,8 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
                 _ => toggle.el,
             };
             // Titlebar row: rightmost app control, on the slot `session_titlebar_toggle_slot` reserves.
-            let anchored = header_in_titlebar && !crate::panels::view::toggle_in_strip(s);
+            // With Experimental › Full panel it stays pinned here while the side panel is open.
+            let anchored = header_in_titlebar && (!crate::panels::view::toggle_in_strip(s) || s.settings.full_panel());
             let (top, right, origin) = titlebar::side_toggle_anchor(anchored, toggle.top, toggle.right, main[1]);
             crate::shell::focus_mode::wrap_side_toggle(s, p, cx, btn, top, right, toggle.resizing)
                 .paint_order(1)
