@@ -44,7 +44,8 @@ fn main() {
     let title = env("OPENCODE_RUNE_WINDOW_TITLE").unwrap_or_else(|| win_install::default_name(channel.as_deref()).into());
     let version = env("OPENCODE_RUNE_VERSION").or_else(|| env("CARGO_PKG_VERSION")).unwrap_or_default();
     let dir = PathBuf::from(env("CARGO_MANIFEST_DIR").unwrap_or_default());
-    let (icon, file_name) = if channel.as_deref() == Some("stable") {
+    // The `local` channel is this fork's custom build channel: it keeps the official setup icon.
+    let (icon, file_name) = if matches!(channel.as_deref(), Some("stable" | "local")) {
         ("../desktop/assets/icon-prod/icon.ico", "opencode-setup.exe")
     } else {
         ("../desktop/assets/icon-dev/icon.ico", "opencode-dev-setup.exe")
