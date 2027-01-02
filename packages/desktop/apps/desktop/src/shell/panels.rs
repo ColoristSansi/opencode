@@ -177,7 +177,31 @@ impl PanelsHost for App {
     }
 
     fn layout_tray(&self) -> bool {
-        self.settings.full_panel()
+        // The Windows side-tab titlebar layout replaces the hover tray with fixed Split view and
+        // Full panel buttons (`focus_mode::layout_buttons`), so the review toggle keeps its
+        // normal glyphs and tooltip there.
+        self.settings.full_panel() && !crate::view::session_in_titlebar(self)
+    }
+
+    fn side_layout_controls(&self, p: &Pal, pane: SessionPane) -> (Vec<El>, f32) {
+        if pane != SessionPane::Side {
+            return (Vec::new(), 0.0);
+        }
+        match crate::shell::focus_mode::layout_buttons::full_panel_button(self, p) {
+            // 28 pt button plus the 8 pt controls gap before the review toggle slot.
+            Some(button) => (vec![button], 36.0),
+            None => (Vec::new(), 0.0),
+        }
+    }
+
+    fn side_layout_controls_stamp(&self) -> u64 {
+        let mut h = DefaultHasher::new();
+        (
+            crate::shell::focus_mode::layout_buttons::pinned_layout_buttons(self),
+            crate::shell::focus_mode::current_layout(self) as u8,
+        )
+            .hash(&mut h);
+        h.finish()
     }
 
     fn toggle_panel_layout(&mut self, from_toggle: bool, tx: &mut Tx) -> bool {

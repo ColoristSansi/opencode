@@ -100,6 +100,17 @@ pub trait PanelsHost: opencode_kernel::AppEnv {
     fn layout_tray(&self) -> bool {
         false
     }
+    /// Native controls pinned at the end of the Side pane's top tab bar, just before the review
+    /// toggle slot (`session.panel.end` plugin slots precede them), and the width they reserve
+    /// from the tabs' room (controls plus the gap before them). Used for the pinned Full panel
+    /// button in the Windows side-tab titlebar layout.
+    fn side_layout_controls(&self, _p: &Pal, _pane: SessionPane) -> (Vec<El>, f32) {
+        (Vec::new(), 0.0)
+    }
+    /// Hash of host inputs that change [`Self::side_layout_controls`] (visibility or active state).
+    fn side_layout_controls_stamp(&self) -> u64 {
+        0
+    }
     /// Handles pressing the panel toggle when the host owns 3-state layout toggling. Returns `true`
     /// when handled; otherwise the toggle falls back to opening/closing the side region.
     fn toggle_panel_layout(&mut self, _from_toggle: bool, _tx: &mut Tx) -> bool {

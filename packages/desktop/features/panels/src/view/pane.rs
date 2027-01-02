@@ -449,6 +449,7 @@ fn compute_bar_hash(
                 .to_bits(),
             (
                 host.panel_end_slots_version(),
+                host.side_layout_controls_stamp(),
                 pane == SessionPane::Side && host.panel_header_window_drag(),
                 if pane == SessionPane::Side { host.panel_chrome().lead_inset.to_bits() } else { 0 },
                 host.timeline_hidden(),

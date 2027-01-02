@@ -52,6 +52,7 @@ pub(crate) fn titlebar_stamp(s: &App, p: &Pal) -> u64 {
         rune::text::font_epoch(),
         (c.sidebar_header(), c.lights_end.to_bits(), c.layout, c.narrow),
         (session_view::style::touch_controls(), session_view::style::settled_software(), launch, resizing, toggle_in_strip),
+        (s.settings.full_panel(), crate::shell::focus_mode::current_layout(s) as u8),
         id,
         target,
         loading,

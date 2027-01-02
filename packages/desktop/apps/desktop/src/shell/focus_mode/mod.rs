@@ -6,6 +6,7 @@ mod stream;
 mod tone;
 mod variants;
 mod view;
+pub(crate) mod layout_buttons;
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Deref;
@@ -446,13 +447,15 @@ fn set_panel_layout_inner(s: &mut App, target: PanelLayout, from_toggle: bool, t
 
 /// Wraps the unpinned 28×28 `side-toggle` in a fixed-size pinned container so hovering reveals a
 /// trailing-aligned 3-icon layout picker (`Chat only`, `Split view`, `Full panel`) beneath it.
+/// In the Windows side-tab titlebar layout (`layout_buttons`) the tray is replaced by fixed
+/// Split view / Full panel buttons, so the toggle stays a plain pinned button there.
 pub(crate) fn wrap_side_toggle(s: &App, p: &Pal, cx: &Cx<App>, toggle: El, top: f32, right: f32, resizing: bool) -> El {
     let sw = opencode_ui::style::settled_software();
     let snap = sw || resizing;
     let apply_motion = |node: El| if snap { node.motion(Spring::NONE).instant_changes() } else { node.motion(crate::panels::view::SIDE_SPRING) };
     let full_panel = s.settings.full_panel();
     opencode_ui::keymap::set_panel_layout_enabled(full_panel);
-    if !full_panel {
+    if !full_panel || crate::view::session_in_titlebar(s) {
         return apply_motion(toggle.pin(None, Some(top), Some(right), None));
     }
     let quiet = sw || s.reduced_motion();
