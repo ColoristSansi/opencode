@@ -256,12 +256,23 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 Desktop (OpenCode Rune) layout, theme and style map in Chinese: `docs/ui/APPEARANCE-MAP.md`. Backed by a local graphify graph in `graphify-out/` (git-ignored; scan scope fixed in `.graphifyignore`). After code changes run `graphify update .` from the repo root.
 
+## Fork scope: appearance only
+
+This fork customizes only the look of the desktop app (OpenCode Rune): interface structure, layout, theme colors, component styles, fonts, icons/copy, motion, and the defaults or interaction adjustments those need (**Appearance change**, see `GLOSSARY.md`). Core behavior — data handling, protocol, session and model execution — stays upstream's, and so does every package outside the desktop app (`packages/tui`, `packages/cli`, `packages/server`, `packages/core`, `packages/protocol`, SDKs, and the rest of `packages/ui`).
+
+- **Allowed files**: `packages/desktop/**` and the shared desktop theme/style/icon resources (`packages/ui/src/theme/`, `packages/ui/src/styles/`, `packages/ui/src/icons/`, `packages/ui/src/assets/icons/`).
+- **Every custom commit message** must state which appearance change it makes and why the fork needs it — or, for a build/platform exception or fork maintenance, its purpose. Self-check the diff against these boundaries before committing.
+- **Build/platform exception**: non-appearance product code needed to build or run the fork on a platform (for example Windows compile fixes) needs the user's confirmation with the decision popup before committing, and goes in the confirmed build/platform exceptions list in `docs/agents/upstream-sync.md`.
+- **Fork maintenance**: fork-owned docs, ADRs, the glossary, sync reports, the deferred list, and agent/repo configuration are exempt, but must stay document/config-only and state their purpose in the commit message.
+- **Existing exceptions**: non-appearance custom commits made before this rule are grandfathered in the existing exceptions list in `docs/agents/upstream-sync.md`.
+- When unsure whether a change is appearance or core behavior, stop and ask the user with the decision popup.
+
 ## Upstream sync
 
 This fork tracks `upstream` (`anomalyco/opencode`) `dev`. Work on `custom` only: the commits on `custom` that are not in `upstream/dev` are this fork's local customizations, and every custom commit message must say why the fork needs it. `dev` and `origin/dev` are fast-forward-only mirrors of `upstream/dev`; never push to `upstream`. This branch model overrides the default-branch guidance above.
 
 - **Before work**: read-only check — fetch `upstream/dev` and compare `custom..upstream/dev`; report new upstream commits without changing branches unless asked to sync.
-- **On sync request**: rebase `custom` onto the latest `upstream/dev`; classify each custom commit as Keep, Adapt, or Drop against the upstream updates, confirming Drop or intent-changing Adapt with the user; push with `--force-with-lease` and fast-forward the `dev` mirrors.
-- **On any exception** (dirty tree, wrong branch, rejected push, non-fast-forwardable mirror, unclassifiable conflict): stop and ask the user.
+- **On sync request** ("同步上游"): upstream commits with no semantic overlap against any appearance customization, confirmed build/platform exception, or existing exception sync directly; fork-maintenance docs/config edits do not by themselves make an upstream commit a conflict. A conflicting upstream commit (semantic overlap: same file, UI area or function point as a customization, even if git merges cleanly; every deferred entry is always a conflict) goes into a Chinese four-part report shown in the conversation (archived in `docs/agents/upstream-sync-reports/` after the sync) and is decided one by one in the decision popup: sync and keep the fork's take, sync and drop the fork's take, or defer. A textual conflict during the rebase on a commit classified clean — including in fork-maintenance files — aborts the rebase and is re-asked as a conflict. A deferred upstream commit is reverted on `custom`, recorded in `docs/agents/deferred-upstream.md`, and offered again next sync. Push with `--force-with-lease` and fast-forward the `dev` mirrors.
+- **On any exception** (dirty tree, wrong branch, unclassifiable commit, intent no longer preservable, defer revert conflicts, rejected push, non-fast-forwardable mirror): stop and ask the user.
 
-See `docs/agents/upstream-sync.md`.
+See `docs/agents/upstream-sync.md`; decision record in `docs/adr/0001-appearance-only-fork-and-upstream-sync.md`.
