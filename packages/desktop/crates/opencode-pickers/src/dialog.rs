@@ -16,7 +16,7 @@ use std::rc::Rc;
 
 use opencode_kit::model::{effort_label, is_default_effort};
 use opencode_search::case_fold::{contains_fold, lower_query};
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::popover::{self as pop, LIST};
 use opencode_ui::style::UI;
 use opencode_ui::virtual_key::with_prefixed_key;
@@ -212,7 +212,7 @@ fn dialog_inner(s: &dyn dialog_ops::DialogOps, p: &Pal, has_flyout: bool) -> El 
     let dlg = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply_menu(dlg)
     } else {
-        dlg.fill(p.bg_base).elevate(p.overlay)
+        dlg.fill(p.bg_base).surface_edge(p, p.overlay)
     };
     s.wire_dialog(
         dlg.transition(Transition::none())

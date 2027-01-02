@@ -227,30 +227,24 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn ShellViewOps, p: &Pal, (width, hei
     // never snaps by 28 pt.
     let t = if width <= 0.0 { 1.0 } else { ((width - 800.0) / (1008.0 - 800.0)).clamp(0.0, 1.0) };
     let rail_w = 240.0 + 16.0 * t;
-    let pad_start = 0.0;
+    // Flat shell: the nav rail runs the full height from the left edge with a 1 pt rule between
+    // it and the content column; content scrolls in its own pane.
+    let flat = opencode_ui::style::flat();
+    let pad_start = if flat { 16.0 } else { 0.0 };
     let pad_end = 12.0;
     let margin = (12.0 + 16.0 * t, -4.0 * t);
     let nav_w = rail_w - pad_start - pad_end;
     let nav_inputs = nav_region_inputs(s, p, nav_w, height, &frame);
-    let rail = col()
-        .key("settings-sidebar")
-        .w(rail_w)
-        .pt(50.0)
-        .pb(48.0)
-        .pl(pad_start)
-        .pr(pad_end)
-        .sticky_top(0.0)
-        .child(rune::region_with("settings-nav", nav_inputs, || {
-            ops.nav(p, nav_w, height, &frame)
-        }));
-    let mut page = col()
-        .key("settings-content")
-        .grow(1.0)
-        .shrink()
-        .min_w(0.0)
-        .max_w(728.0)
-        .ml(margin.0)
-        .mr(margin.1);
+    let nav_el = rune::region_with("settings-nav", nav_inputs, || ops.nav(p, nav_w, height, &frame));
+    let rail = if flat {
+        col().key("settings-sidebar").w(rail_w).h_full().min_h(0.0).pt(50.0).pb(24.0).pl(pad_start).pr(pad_end).child(nav_el)
+    } else {
+        col().key("settings-sidebar").w(rail_w).pt(50.0).pb(48.0).pl(pad_start).pr(pad_end).sticky_top(0.0).child(nav_el)
+    };
+    let mut page = col().key("settings-content").grow(1.0).shrink().min_w(0.0).max_w(728.0);
+    if !flat {
+        page = page.ml(margin.0).mr(margin.1);
+    }
     if tabpanel_visible(s) {
         let rail_page = resolved.rail_page();
         let has_tab = matches!(resolved, Page::Project(..))
@@ -262,6 +256,18 @@ fn view_inner(s: &dyn SettingsHost, ops: &dyn ShellViewOps, p: &Pal, (width, hei
         }
     }
     let page = page.child(content);
+    if flat {
+        let rule = el().key("settings-nav-rule").w(1.0).h_full().fill(p.border).inert().a11y_hidden();
+        let main = col()
+            .key("settings-main")
+            .grow(1.0)
+            .shrink()
+            .min_w(0.0)
+            .h_full()
+            .min_h(0.0)
+            .child(screen(row().w_full().grow(1.0).px(24.0).justify_center().child(page)));
+        return page_root().child(row().key("settings-frame").w_full().grow(1.0).min_h(0.0).items_start().child(rail).child(rule).child(main));
+    }
     page_root()
         // `padding-inline: max(24px, calc((100% - 1056px) / 2 + 24px))`.
         .child(screen(row().w_full().px(24.0).justify_center().child(row().w_full().max_w(1056.0 - 48.0).items_start().child(rail).child(page))))

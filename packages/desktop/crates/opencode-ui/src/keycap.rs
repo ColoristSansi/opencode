@@ -421,7 +421,7 @@ pub fn cap(p: &Pal, label: &str, size: Size, tone: Tone) -> El {
     } else {
         row().h(side).min_w(side).px(pad)
     };
-    let box_el = box_el.center().radius(radius).fill(fill(p, tone)).child(glyph);
+    let box_el = box_el.center().radius(crate::style::badge_radius(radius)).fill(fill(p, tone)).child(glyph);
     if tone == Tone::Outline {
         box_el.box_shadow(Pal::ring_in(p.q.border_strong))
     } else if p.forced {

@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use rune::popup::PopupPlacement;
 use rune::{Cx, Direction, El, Spring, Transition, col};
 
@@ -100,7 +100,7 @@ pub(super) fn popup_card_view(state: &PopupCardState, cx: &mut Cx<PopupCardState
             .padding(inset / state.zoom)
             .transition(Transition::none())
             .motion(Spring::NONE)
-            .child(card.elevate(state.pal.floating))
+            .child(card.surface_edge(&state.pal, state.pal.floating))
     } else {
         // Opaque WSI fallback (or uncomposited X11 with `shadow_insets == 0.0`) clips outer
         // shadows; keep a soft inset hairline ring from the shared `p.floating` ring token.

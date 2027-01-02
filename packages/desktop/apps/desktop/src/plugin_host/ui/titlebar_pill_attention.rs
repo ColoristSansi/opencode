@@ -574,7 +574,7 @@ impl Cue {
             with_prefixed_key("attention-ring-", burst_digits, |k| el().key(k))
                 .absolute(0.0, 0.0)
                 .size(side, side)
-                .radius(side / 2.0)
+                .radius(opencode_ui::style::control_radius(side / 2.0))
                 .border(1.5, ink)
                 .sequence(seq)
                 .paint_order(-1)

@@ -4,7 +4,7 @@
 
 use opencode_i18n::t;
 use opencode_ui::dialog as dlg;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::style::{UI, UI_SMALL, touch_controls};
 use opencode_ui::virtual_key::{format_u64, with_prefixed_key, with_stack_key_parts};
 use opencode_ui::widgets::DialogSize;
@@ -291,9 +291,9 @@ fn dialog_inner(host: &dyn SwitcherHost, p: &Pal, w: f32, max_h: f32, ops: &dyn 
             .label_static(placeholder)
             .w(w)
             .h(header + scroll_h)
-            .radius(12.0)
+            .radius(opencode_ui::style::control_radius(12.0))
             .fill(p.bg_base)
-            .elevate(p.overlay)
+            .surface_edge(p, p.overlay)
             .clip_soft(0.0)
             .transition(Transition::none())
             .motion(Spring::NONE)

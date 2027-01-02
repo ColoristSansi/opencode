@@ -5,7 +5,7 @@ use std::hash::{Hash, Hasher};
 
 use opencode_ui::palette::{Elevate as _, Pal};
 use opencode_ui::virtual_key::with_prefixed_key;
-use rune::{Cursor, Cx, Drag, El, Phase, Tx, col};
+use rune::{Cursor, Cx, Drag, El, Phase, Tx, col, el};
 
 use crate::SessionPane;
 use crate::host::PanelsHost;
@@ -161,7 +161,7 @@ fn bottom_dock_inner(
     } else {
         h.max(BOTTOM_MIN_H)
     };
-    let pane_w = side.laid_w.get() - host.sidebar_shown_w() - 16.0;
+    let pane_w = side.laid_w.get() - host.sidebar_shown_w() - crate::width::row_inset_x2();
     let compact = crate::width::active_compact_in_pane(host, SessionPane::Bottom);
     let compact_key = compact
         .as_ref()
@@ -322,10 +322,15 @@ fn bottom_dock_inner(
     );
     let body = with_prefixed_key("bottom-body-", &reg.view_session, |body_key| {
         rune::region_with(body_key, body_inputs, || {
+            let flat = opencode_ui::style::flat();
             let mut frame = col().key("bottom-body").w_full().grow(1.0).min_h(0.0);
-            frame = match bottom_corners {
-                Some([br, bl]) => frame.clip_corners([10.0, 10.0, br, bl]),
-                None => frame.clip_rounded(10.0),
+            frame = if flat {
+                frame.clip_soft(0.0)
+            } else {
+                match bottom_corners {
+                    Some([br, bl]) => frame.clip_corners([10.0, 10.0, br, bl]),
+                    None => frame.clip_rounded(10.0),
+                }
             };
             // The dock spans the window past the sidebar, 8 in from each side.
             let inner = frame.child(
@@ -352,22 +357,23 @@ fn bottom_dock_inner(
         h,
         max_h,
     );
-    let mut card = (hooks.wire_card)(
-        col()
-            .key("bottom-panel")
-            .role("region")
-            .label_static(opencode_i18n::t!("session.panel.bottom"))
-            .focusable(open)
-            .tab_index(-1)
-            .no_focus_ring()
-            .w_full()
-            .h(h)
-            .paint_contained_self()
-            .radius(10.0)
-            .fill(p.bg_base)
-            .elevate(p.raised),
-    )
-    .child(body);
+    let flat = opencode_ui::style::flat();
+    let shell = col()
+        .key("bottom-panel")
+        .role("region")
+        .label_static(opencode_i18n::t!("session.panel.bottom"))
+        .focusable(open)
+        .tab_index(-1)
+        .no_focus_ring()
+        .w_full()
+        .h(h)
+        .paint_contained_self()
+        .radius(if flat { 0.0 } else { 10.0 })
+        .fill(p.bg_base);
+    let shell = if flat { shell } else { shell.elevate(p.raised) };
+    let mut card = (hooks.wire_card)(shell)
+        .children(flat.then(|| el().key("bottom-rule").w_full().h(1.0).fill(p.border).inert().a11y_hidden()))
+        .child(body);
     if open && resizing_h {
         side.live_size.bottom_h.snap(h);
         card = card.live_height(&side.live_size.bottom_h);
@@ -385,10 +391,10 @@ fn bottom_dock_inner(
         } else {
             SIDE_SPRING
         })
-        .pl(8.0)
-        .pr(8.0)
-        .child(col().w_full().pb(8.0).child(handle).child(card));
-    let target_h = if open { h + 16.0 } else { 0.0 };
+        .pl(if flat { 0.0 } else { 8.0 })
+        .pr(if flat { 0.0 } else { 8.0 })
+        .child(col().w_full().pb(if flat { 0.0 } else { 8.0 }).child(handle).child(card));
+    let target_h = if open { if flat { h + 8.0 } else { h + 16.0 } } else { 0.0 };
     let animate = side.pane_flight.get() == PaneFlight::Owed;
     let outer = (hooks.wire_outer)(outer, target_h, animate, open && resizing_h);
     Some(if open {

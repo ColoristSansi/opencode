@@ -22,7 +22,7 @@ use super::{
 };
 use crate::TimelineHost;
 use crate::diagram::DetailsSplitBridge;
-use crate::palette::{Elevate as _, Pal, kit};
+use crate::palette::{Pal, SurfaceEdge as _, kit};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum LoadState {
@@ -260,10 +260,10 @@ fn loading_card(p: &Pal) -> El {
         .py(12.0)
         .gap(10.0)
         .center_y()
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .fill(p.layer1)
         .border(0.5, p.border_muted)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .child(activity_ring_sized(p, 14.0))
         .child(text(t!("common.loading")).font(BODY).color(p.muted))
 }
@@ -311,10 +311,10 @@ fn failed_card<S: TimelineHost>(p: &Pal, stale: bool, dismiss: fn(&mut S, &mut T
         .max_w(360.0)
         .padding(18.0)
         .gap(10.0)
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .fill(p.layer1)
         .border(0.5, p.border_muted)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .child(text(title).font(BODY_MED).color(p.text).wrap().w_full())
         .child(text(detail).font(BODY).color(p.muted).wrap().w_full())
         .child(row().gap(8.0).pt(4.0).child(primary).child(close))

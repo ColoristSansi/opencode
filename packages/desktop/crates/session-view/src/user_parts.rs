@@ -62,7 +62,7 @@ pub fn mention_style(p: &Pal, kind: MentionKind) -> PillStyle {
         .bg(fill)
         .fg(p.text)
         .icon(mention_glyph(kind))
-        .radius(5.0)
+        .radius(opencode_ui::style::badge_radius(5.0))
         .pad_x(4.0)
         .margin_x(0.0);
     if p.forced { style.ring(p.border, 0.5) } else { style }

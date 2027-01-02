@@ -12,7 +12,7 @@ use opencode_kernel::{Feature, KernelBuilder};
 #[cfg(not(target_arch = "wasm32"))]
 use opencode_kernel::{OverlayRegistration, Slot};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 #[cfg(not(target_arch = "wasm32"))]
 use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 #[cfg(not(target_arch = "wasm32"))]
@@ -303,14 +303,14 @@ fn view(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
         .child(text(title).font(TITLE).color(p.text).wrap().w_full())
         .child(text(t!("desktop.backgroundNotice.detail")).font(widgets::BODY).color(p.muted).wrap().w_full());
     let footer = band(row().key("background-notice-footer")).child(spacer()).child(open_settings).child(quit);
-    let inner = col().w_full().clip_rounded(12.0).child(header).child(footer);
+    let inner = col().w_full().clip_rounded(opencode_ui::style::control_radius(12.0)).child(header).child(footer);
     let card = col()
         .key("background-notice-card")
         .role("dialog")
         .label(title)
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.layer1)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .modal_tx(true, |s: &mut App, tx: &mut Tx| choose(s, Choice::Quit, tx))
         .child(inner);
     let card = sized(card, DialogSize::Normal, Fit::Content, dialog_window(cx, s.effective_zoom()));

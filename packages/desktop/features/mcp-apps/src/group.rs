@@ -260,7 +260,7 @@ fn render_step_button(
         .role("button")
         .label(spec.label)
         .size(22.0, 22.0)
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .center()
         .focusable(!spec.disabled)
         .disabled(spec.disabled)
@@ -292,7 +292,7 @@ fn render_collapsed_row(ops: &dyn ViewOps, p: &Pal, group_key: &ViewKey, count: 
         .pr(6.0)
         .gap(8.0)
         .center_y()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .border(0.5, p.border)
         .child(icon(&ic::CHEVRON_RIGHT, 14.0).color(p.icon_muted))
         .child(

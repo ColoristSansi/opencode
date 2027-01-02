@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use opencode_i18n::t;
 use opencode_ui::dialog::TITLE;
 use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 #[cfg(not(target_arch = "wasm32"))]
 use opencode_ui::widgets::status_row;
 use opencode_ui::widgets::{
@@ -121,7 +121,7 @@ fn layer_inner(s: &dyn DiagHost, ops: &dyn ViewerOps, p: &Pal) -> Vec<El> {
     let inner = col()
         .w_full()
         .h_full()
-        .clip_rounded(12.0)
+        .clip_rounded(opencode_ui::style::control_radius(12.0))
         .child(header(ops, p, source_label))
         .child(body);
     let card = ops
@@ -132,9 +132,9 @@ fn layer_inner(s: &dyn DiagHost, ops: &dyn ViewerOps, p: &Pal) -> Vec<El> {
                 .label_static(t!("rune.diagViewer.title"))
                 .w_full()
                 .h_full()
-                .radius(12.0)
+                .radius(opencode_ui::style::control_radius(12.0))
                 .fill(p.bg_base)
-                .elevate(p.overlay),
+                .surface_edge(p, p.overlay),
         )
         .child(inner);
 

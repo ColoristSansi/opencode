@@ -156,6 +156,7 @@ fn prepare_tab_bar(
     in_strip: bool,
     focused: bool,
     layout_reserve: f32,
+    caption_pad: f32,
 ) -> TabBarPrep {
     // Desktop's panel strip (`tabs.css`, `#review-panel` / `#bottom-panel`): 28 tall tabs 8 apart
     // from a 12 inset, the "+" after the last. The tabs share the room evenly, none wider than
@@ -165,7 +166,7 @@ fn prepare_tab_bar(
     let keys = pane_keys(pane);
     let controls = pane == SessionPane::Bottom || (reserve_toggle && !host.pinned_review_toggle());
     let lead_inset = if pane == SessionPane::Side && !compact { host.panel_chrome().lead_inset } else { 0.0 };
-    let room = pane_w - 24.0 - lead_inset - if controls { 36.0 } else { 0.0 } - 36.0 - layout_reserve;
+    let room = pane_w - 24.0 - lead_inset - if controls { 36.0 } else { 0.0 } - 36.0 - layout_reserve - caption_pad;
     let new_natural = new_tab_natural();
     let active_of =
         |e: &ResolvedEntry| shown_new_id.is_none() && pane_active == Some(e.key.as_str());
@@ -329,6 +330,7 @@ fn assemble_tab_bar(
     end_slots: Vec<El>,
     layout_controls: Vec<El>,
     trailing: Option<El>,
+    caption_pad: f32,
 ) -> El {
     // Stationary edge-pinned gradient scrims over `p.bg_base` replace `ScrollFade::feather` so
     // the horizontal tab strip stays in the main render pass with zero offscreen `Kind::Layer`.
@@ -370,9 +372,12 @@ fn assemble_tab_bar(
         .child(start_scrim)
         .child(end_scrim);
     let strip = strip.child(viewport_frame).child(add_btn);
-    // Every pane's strip is `--tabs-bar-height` tall (or compact 28 pt for Bottom tape).
+    // Every pane's strip is 48 pt tall upstream; the flat shell uses the 36 pt column header.
+    let flat = opencode_ui::style::flat();
     let bar_h = if compact {
         crate::width::COMPACT_BOTTOM_BAR_H
+    } else if flat {
+        36.0
     } else {
         48.0
     };
@@ -391,7 +396,7 @@ fn assemble_tab_bar(
         .w_full()
         .h(bar_h)
         .pl(pad_x + lead_inset)
-        .pr(pad_x)
+        .pr(pad_x + caption_pad)
         .gap(gap)
         .center_y()
         .child(strip)
@@ -402,6 +407,7 @@ struct TabBarInput<'a> {
     pane: SessionPane, session_id: &'a str, pane_w: f32,
     entries: &'a [&'a ResolvedEntry], pane_active: Option<&'a str>, shown_new_id: Option<&'a str>,
     live_new: &'a [&'a NewTabEntry], reserve_toggle: bool, compact: bool, in_strip: bool, focused: bool,
+    caption_pad: f32,
 }
 
 struct TabItem<'a> {
@@ -463,16 +469,17 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
     compact: bool,
     in_strip: bool,
     focused: bool,
+    caption_pad: f32,
 ) -> El {
-    let args = TabBarInput { pane, session_id, pane_w, entries, pane_active, shown_new_id, live_new, reserve_toggle, compact, in_strip, focused };
+    let args = TabBarInput { pane, session_id, pane_w, entries, pane_active, shown_new_id, live_new, reserve_toggle, compact, in_strip, focused, caption_pad };
     tab_bar_inner(host, host, p, args)
 }
 
 #[inline(never)]
 fn tab_bar_inner(host: &dyn PanelsHost, ops: &dyn TabBarOps, p: &Pal, args: TabBarInput<'_>) -> El {
-    let TabBarInput { pane, session_id, pane_w, entries, pane_active, shown_new_id, live_new, reserve_toggle, compact, in_strip, focused } = args;
+    let TabBarInput { pane, session_id, pane_w, entries, pane_active, shown_new_id, live_new, reserve_toggle, compact, in_strip, focused, caption_pad } = args;
     let (layout_controls, layout_reserve) = host.side_layout_controls(p, pane);
-    let prep = prepare_tab_bar(host, p, pane, session_id, pane_w, entries, pane_active, shown_new_id, live_new.len(), reserve_toggle, compact, in_strip, focused, layout_reserve);
+    let prep = prepare_tab_bar(host, p, pane, session_id, pane_w, entries, pane_active, shown_new_id, live_new.len(), reserve_toggle, compact, in_strip, focused, layout_reserve, caption_pad);
     let (slot, lead, scroll_key, total_tabs, overflowing) = (prep.slot, prep.lead, prep.scroll_key, prep.total_tabs, prep.overflowing);
     let (wheel_at, laid_at) = (prep.at.clone(), prep.at.clone());
     let sid: Rc<str> = Rc::from(session_id);
@@ -514,7 +521,7 @@ fn tab_bar_inner(host: &dyn PanelsHost, ops: &dyn TabBarOps, p: &Pal, args: TabB
     };
     let end_slots = host.panel_end_slots(p, session_id, pane);
     let lead_inset = if pane == SessionPane::Side && !compact { host.panel_chrome().lead_inset } else { 0.0 };
-    let bar = assemble_tab_bar(p, prep.keys, viewport, fades, strip, add_btn, compact, lead_inset, end_slots, layout_controls, trailing);
+    let bar = assemble_tab_bar(p, prep.keys, viewport, fades, strip, add_btn, compact, lead_inset, end_slots, layout_controls, trailing, caption_pad);
     if pane == SessionPane::Side && !compact && host.panel_header_window_drag() { bar.window_drag_thresholded() } else { bar }
 }
 
@@ -539,7 +546,7 @@ fn compact_grip_face(
         .label(entry.tab.title.clone())
         .help(entry.tab.file.as_ref().unwrap_or(&entry.tab.title).clone())
         .size(22.0, 22.0)
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .center()
         .hover(p.hover)
         .press(p.pressed);

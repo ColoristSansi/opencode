@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Direction;
 use rune::{Align, Color, El, Shadow, Side, Spring, TextStyle, col, row, text};
@@ -254,7 +254,7 @@ pub(super) fn fallback_card(
             .anchored_round()
             .w(W)
             .max_w(max_w)
-            .elevate(p.floating)
+            .surface_edge(p, p.floating)
     };
     // Omit `.key(...)` inside `build`: `rune::memo` assigns `"tab-preview"` as the root key
     // and folds window `env` (scale, dark mode, contrast, reduced motion, blend, languages).

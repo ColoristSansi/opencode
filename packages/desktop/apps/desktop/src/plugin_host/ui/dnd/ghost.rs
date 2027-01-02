@@ -2,7 +2,7 @@
 //! live-offset drag ghost.
 
 use rune::{El, Icon, TextStyle, el, icon as rune_icon, row, text};
-use session_view::palette::Elevate as _;
+use session_view::palette::SurfaceEdge as _;
 
 use super::DRAG;
 use super::machine::{ActiveDrag, DragState, DropPlacement};
@@ -47,8 +47,9 @@ pub(crate) fn overlay(app: &App, p: &Pal) -> Vec<El> {
         .gap(6.0)
         .center_y()
         .radius(6.0)
-        .fill(p.layer1.alpha(0.94))
-        .elevate(p.floating)
+        // Flat shell: solid fill with a 1 pt border instead of the translucent ghost.
+        .fill(if opencode_ui::style::flat() { p.layer1 } else { p.layer1.alpha(0.94) })
+        .surface_edge(p, p.floating)
         .inert()
         .unmirrored()
         .a11y_hidden()

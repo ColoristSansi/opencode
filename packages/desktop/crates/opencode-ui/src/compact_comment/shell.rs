@@ -110,13 +110,13 @@ pub fn compact_action_shell(p: &Pal, cfg: CompactAction<'_>) -> (El, bool) {
         submit_button(p, true)
             .key(cfg.key)
             .size(20.0, 20.0)
-            .radius(4.0)
+            .radius(crate::style::control_radius(4.0))
     } else {
         let base = el()
             .key(cfg.key)
             .role("button")
             .size(20.0, 20.0)
-            .radius(4.0)
+            .radius(crate::style::control_radius(4.0))
             .center()
             .hover(p.hover)
             .press(p.pressed);
@@ -171,7 +171,7 @@ fn mention_row_shell(p: &Pal, i: usize, path: &str, active: bool) -> El {
         .gap(8.0)
         .px(8.0)
         .py(6.0)
-        .radius(4.0)
+        .radius(crate::style::control_radius(4.0))
         .center_y()
         .fill(if active { p.layer3 } else { Color::TRANSPARENT })
         .child(icon(rune_theme_opencode::file_icons::file(path), 16.0).color(p.text))
@@ -236,9 +236,9 @@ fn mention_rows_inner(
                 .mt(8.0)
                 .padding(4.0)
                 .max_h(180.0)
-                .radius(6.0)
+                .radius(crate::style::control_radius(6.0))
                 .fill(p.layer2)
-                .border(0.5, p.border_muted)
+                .border(if crate::style::flat() { 1.0 } else { 0.5 }, if crate::style::flat() { p.border } else { p.border_muted })
                 .border_layout(),
             col().w_full().gap(4.0).children(rows),
         ),

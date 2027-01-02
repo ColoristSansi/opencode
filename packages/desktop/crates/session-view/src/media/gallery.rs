@@ -254,13 +254,13 @@ fn image_tile_face(p: &Pal, i: usize, frame: &Frame, image: &Image, aspect: f32,
     } else {
         SurfaceFit::Fill
     };
-    // Leaf `radius(TILE_RADIUS)` rounds both the tile fill and `pixels_fit`
+    // Leaf `radius(control_radius(TILE_RADIUS))` rounds both the tile fill and `pixels_fit`
     // image quad directly in the shader without ancestor `clip_rounded`.
     let mut key_buf = [0u8; 32];
     el().key(format_index_key(b"img-", i, &mut key_buf))
         .absolute(frame.x, frame.y)
         .size(frame.width, frame.height)
-        .radius(TILE_RADIUS)
+        .radius(opencode_ui::style::control_radius(TILE_RADIUS))
         .fill(p.layer2)
         .pixels_fit(image.pixels(), fit)
         .role("button")
@@ -276,8 +276,8 @@ fn video_tile_wrap(i: usize, frame: &Frame, tile: El) -> El {
     el().key(format_index_key(b"vid-", i, &mut key_buf))
         .absolute(frame.x, frame.y)
         .size(frame.width, frame.height)
-        .radius(TILE_RADIUS)
-        .clip_rounded(TILE_RADIUS)
+        .radius(opencode_ui::style::control_radius(TILE_RADIUS))
+        .clip_rounded(opencode_ui::style::control_radius(TILE_RADIUS))
         .child(tile)
 }
 

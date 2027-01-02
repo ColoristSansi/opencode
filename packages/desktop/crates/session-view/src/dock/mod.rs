@@ -257,7 +257,7 @@ pub(super) fn submit_hover(p: &Pal) -> Color {
 pub(super) fn submit_chrome(b: El, p: &Pal, submit: bool) -> El {
     let lit = if submit && p.dark { 0.6 } else { 0.2 };
     let mut b = b.gradient(Color::WHITE.alpha(lit), Color::WHITE.alpha(0.0));
-    if !opencode_ui::style::settled_software() {
+    if !opencode_ui::style::settled_software() && !opencode_ui::style::flat() {
         let (y, blur, drop) = if p.dark { (1.0, 2.0, 0.4) } else { (1.0, 1.5, 0.2) };
         b = b.shadow(y, blur, Color::BLACK.alpha(drop));
     }

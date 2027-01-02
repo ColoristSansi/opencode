@@ -8,7 +8,7 @@ use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
 use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::scroller::scroller;
 use opencode_ui::virtual_key::{format_u64, with_stack_key_parts, with_u64_key};
 use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window};
@@ -352,7 +352,7 @@ fn dialog_inner(s: &dyn SettingsHost, ops: &dyn NoticesOps, p: &Pal, host_type: 
                 ),
         )
         .child(ops.close_button(p));
-    let inner = col().w_full().grow(1.0).shrink().min_h(0.0).clip_rounded(12.0).child(header).child(scroll);
+    let inner = col().w_full().grow(1.0).shrink().min_h(0.0).clip_rounded(opencode_ui::style::control_radius(12.0)).child(header).child(scroll);
     let card = ops
         .wire_modal_close(
             col()
@@ -361,9 +361,9 @@ fn dialog_inner(s: &dyn SettingsHost, ops: &dyn NoticesOps, p: &Pal, host_type: 
                 .label_static(title)
                 .labelled_by("about-notices-title")
                 .described_by("about-notices-description")
-                .radius(12.0)
+                .radius(opencode_ui::style::control_radius(12.0))
                 .fill(p.bg_base)
-                .elevate(p.overlay),
+                .surface_edge(p, p.overlay),
         )
         .child(inner);
     widgets::sized_modal("about-notices", p, DialogSize::XLarge, Fit::Fixed, win, card)
@@ -436,7 +436,7 @@ fn render_disclosure(ops: &dyn NoticesOps, p: &Pal, id: usize, title: &str, body
             with_u64_key("notice-license-", id as u64, |k| col().key(k))
                 .w_full()
                 .padding(12.0)
-                .radius(8.0)
+                .radius(opencode_ui::style::control_radius(8.0))
                 .fill(p.layer2)
                 .child(text(body).font(PRE).color(p.muted).wrap_anywhere().w_full()),
         );

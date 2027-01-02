@@ -3,7 +3,7 @@
 use opencode_ui::dialog as dlg;
 use opencode_ui::focus::FocusExt as _;
 use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::style::UI;
 use rune::{Align, Color, El, Side, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
@@ -176,7 +176,7 @@ fn picker_inner(host: &dyn NewWorktreeHost, p: &Pal, ops: &dyn picker_ops::Picke
                 .role("dialog")
                 .label_static(opencode_i18n::t!("rune.branch.choose"))
                 .focus_return(TRIGGER)
-                .w(243.0).radius(8.0).fill(p.layer1).elevate(p.floating).clip_soft(0.0)
+                .w(243.0).radius(opencode_ui::style::control_radius(8.0)).fill(p.layer1).surface_edge(p, p.floating).clip_soft(0.0)
                 .transition(Transition::none()).motion(rune::Spring::NONE),
         )
         .child(search)

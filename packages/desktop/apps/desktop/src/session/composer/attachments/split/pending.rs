@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use opencode_i18n::t;
 use opencode_kernel::SlashComplete;
-use opencode_ui::palette::Elevate;
+use opencode_ui::palette::SurfaceEdge as _;
 use rune::lazy::{LazyError, LazyView};
 use rune::split::SplitError;
 use rune::{
@@ -539,7 +539,7 @@ pub(super) fn render_popover(split: &ComposerInputSplit, p: &Pal, cx: &Cx<App>, 
         .ready(|_| skeleton(p, skel_key))
         .finish().w_full();
     let frame = col()
-        .elevate(p.raised).key(frame_key).radius(10.0).fill(opencode_ui::style::composer_fill(p))
+        .surface_edge(p, p.raised).key(frame_key).radius(opencode_ui::style::control_radius(10.0)).fill(opencode_ui::style::composer_fill(p))
         .role("listbox").label(title).above("composer", 8.0)
         .w(if width > 0.0 { width } else { 280.0 }).clip_soft(0.0).transition(Transition::none())
         .preserve_focus_on_press(true).on_press(|_: &mut App| {}).child(body);

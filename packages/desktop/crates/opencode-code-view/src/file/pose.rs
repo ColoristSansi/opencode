@@ -30,12 +30,13 @@ pub(crate) enum PoseRoute {
 /// (`clip_soft(0.0)`), then an intermediate stage holding the scroll container, as Files HTML's
 /// certified view (`features/files/src/html.rs`). No rounded mask on the moving viewport.
 pub(crate) fn pilot_root(root_key: &str, bg: rune::Color, scroll: El) -> El {
+    let radius = opencode_ui::style::container_radius(10.0);
     rune::col()
         .key(root_key)
         .w_full()
         .grow(1.0)
         .min_h(0.0)
-        .corners([0.0, 0.0, 10.0, 10.0])
+        .corners([0.0, 0.0, radius, radius])
         .fill(bg)
         .clip_soft(0.0)
         .child(

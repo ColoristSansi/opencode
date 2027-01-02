@@ -265,7 +265,10 @@ pub fn resize_handle<H: PanelsHost + 'static>(host: &H, _p: &Pal, zoomed_w: f32)
     if side_w <= 0.0 {
         return markers;
     }
-    let exact_x = (zoomed_w - side_w - 16.0).max(0.0);
+    // Upstream the invisible handle fills the 8 pt gap left of the side slot; under the flat
+    // shell it centres on the 1 pt rule between the main and side columns.
+    let handle_offset = if opencode_ui::style::flat() { 4.0 } else { 8.0 };
+    let exact_x = (zoomed_w - side_slot_width(side_w) - handle_offset).max(0.0);
     // Hold the invisible captured handle's laid-out `x` steady while a horizontal drag runs via
     // `El::live_width` + `Tx::live_only()` so debug `live_only` verification sees matching rects;
     // lands on the exact new edge on `Phase::Up`.
@@ -285,7 +288,7 @@ pub fn resize_handle<H: PanelsHost + 'static>(host: &H, _p: &Pal, zoomed_w: f32)
     let max = chat_width_max(host, zoomed_w);
     Some(
         el().key("side-resize")
-            .pin(Some(x), Some(host.panel_chrome().top), None, Some(8.0))
+            .pin(Some(x), Some(host.panel_chrome().top), None, Some(if opencode_ui::style::flat() { 0.0 } else { 8.0 }))
             .w(8.0)
             .children(markers)
             .cursor(Cursor::ResizeColumn)

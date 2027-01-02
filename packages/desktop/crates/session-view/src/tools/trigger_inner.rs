@@ -440,7 +440,7 @@ pub(super) fn execute_view_code_face(p: &Pal) -> El {
         .help_above()
         .size(20.0, 20.0)
         .center()
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .focus_default(p)
         .hover(p.hover)
         .press(p.pressed)

@@ -351,7 +351,7 @@ fn surface_inner(
                 let card = ops.ext_popup_card(p, opencode_i18n::t!("settings.tab.extensions"))
                     .pin(Some(4.0), Some(8.0), None, None)
                     .padding(MENU.inset)
-                    .child(col().clip_rounded(MENU.row_radius).child(surface).children(popup_ime));
+                    .child(col().clip_rounded(opencode_ui::style::control_radius(MENU.row_radius)).child(surface).children(popup_ime));
                 ops.wire_ext_popup_backdrop(
                     el().key("browser-ext-popup-backdrop").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
                     tab_id,

@@ -12,8 +12,8 @@ use opencode_i18n::t;
 use opencode_kernel::{AppOverlays, Feature, KernelBuilder, OverlayRegistration, Slot};
 use opencode_kit::servers::ServerKey;
 use opencode_ui::dialog::{TITLE, dialog_close_button};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::{UI, UI_MED, dock_w};
+use opencode_ui::palette::{Elevate as _, Pal, SurfaceEdge as _, kit};
+use opencode_ui::style::{UI, UI_MED, control_radius, dock_w};
 use opencode_ui::widgets::{
     BODY, DialogKind, DialogSize, Fit, OPENCODE_LOGO, button, dialog_card, dialog_window, sized_modal,
 };
@@ -228,9 +228,12 @@ pub(crate) fn panel_ready(p: &Pal) -> El {
         .max_w(460.0)
         .min_w(0.0)
         .shrink()
-        .corners([RADIUS; 4]);
+        .corners([control_radius(RADIUS); 4]);
     let card = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(card, opencode_ui::glass::GlassTier::Composer)
+    } else if opencode_ui::style::flat() {
+        // Flat shell: solid composer fill with a 1 pt border, no ring or drop shadows.
+        card.fill(composer_fill(p)).surface_edge(p, p.raised)
     } else {
         card.box_shadow(Pal::ring_out(p.bg_base))
             .fill(composer_fill(p))

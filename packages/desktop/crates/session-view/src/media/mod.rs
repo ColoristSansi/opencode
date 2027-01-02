@@ -464,7 +464,7 @@ pub(crate) fn inline_play_pill(
         .h(32.0)
         .px(10.0)
         .gap(6.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer2)
         .hover(p.hover)
         .press(p.pressed)

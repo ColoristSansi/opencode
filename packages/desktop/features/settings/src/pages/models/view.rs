@@ -512,7 +512,7 @@ fn console_provider_card<H: ModelsHost>(
 #[inline(never)]
 fn console_provider_trigger_face(p: &Pal, provider: &str, name: &str, open: bool) -> El {
     with_prefixed_key("settings-models-trigger-", provider, |k| row().key(k)).role("button").label(name.to_owned()).expanded(open)
-        .grow(1.0).shrink().min_w(0.0).min_h(48.0).px(16.0).py(12.0).gap(8.0).center_y().radius(8.0).focus_inset(p)
+        .grow(1.0).shrink().min_w(0.0).min_h(48.0).px(16.0).py(12.0).gap(8.0).center_y().radius(opencode_ui::style::control_radius(8.0)).focus_inset(p)
         .child(widgets::provider_mark(provider, p.icon))
         .child(text(name.to_owned()).font(NAME).color(p.text).truncate().shrink().min_w(0.0))
         .child(opencode_ui::style::turn_icon(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon_muted), if open { 0.0 } else { -std::f32::consts::FRAC_PI_2 }).mirror_in_rtl())
@@ -520,10 +520,10 @@ fn console_provider_trigger_face(p: &Pal, provider: &str, name: &str, open: bool
 
 #[inline(never)]
 fn console_provider_card_frame(p: &Pal, trigger: El, dots: El, menu_open: bool, rows: Option<Vec<El>>, trailing_mb: bool) -> El {
-    let header = row().key("header").w_full().center_y().radius(8.0)
+    let header = row().key("header").w_full().center_y().radius(opencode_ui::style::control_radius(8.0))
         .fill(if menu_open { p.layer2 } else { Color::TRANSPARENT }).hover(p.layer2)
         .child(trigger).child(row().pr(12.0).center_y().child(dots));
-    let mut card = col().w_full().radius(8.0).fill(p.layer1).box_shadow(Pal::ring_in(p.border_muted)).clip_rounded(8.0).child(header);
+    let mut card = col().w_full().radius(opencode_ui::style::control_radius(8.0)).fill(p.layer1).box_shadow(Pal::ring_in(p.border_muted)).clip_rounded(opencode_ui::style::control_radius(8.0)).child(header);
     if let Some(rows) = rows {
         let n = rows.len();
         let mut inner = col().w_full().px(16.0).child(rule(0.5, p.border));

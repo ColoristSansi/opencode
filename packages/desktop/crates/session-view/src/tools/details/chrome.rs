@@ -13,7 +13,7 @@ use super::{
     OVERSIZED_BANNER_H, PAD_Y, PreparedDetails, RADIUS, STATUS_FONT, Shown, TITLE_FONT, calls,
 };
 use crate::focus::FocusExt;
-use crate::palette::{Elevate as _, Pal};
+use crate::palette::{Pal, SurfaceEdge as _};
 use crate::scroller::{border_width, device_scale};
 use crate::style::{TOOL_CODE, activity_ring_sized};
 use opencode_kit::model::ToolStatus;
@@ -212,7 +212,7 @@ pub(super) fn body_frame(p: &Pal, sp: &SheetPal, d: &Details, hairline: f32, clo
         .w_full()
         .shrink()
         .min_h(0.0)
-        .clip_rounded(RADIUS)
+        .clip_rounded(opencode_ui::style::control_radius(RADIUS))
         .child(header_frame(p, sp, d, close_btn))
         .child(rule("head-rule", hairline, p))
 }
@@ -274,7 +274,7 @@ pub(super) fn fold_face(p: &Pal, sp: &SheetPal, key: &'static str, label: &'stat
 
 /// The scrim and the sheet card. The caller makes the card modal.
 #[inline(never)]
-pub(super) fn sheet_frame(sp: &SheetPal, win_w: f32, size: &SheetSize, reduced_motion: bool, body: El) -> (El, El) {
+pub(super) fn sheet_frame(p: &Pal, sp: &SheetPal, win_w: f32, size: &SheetSize, reduced_motion: bool, body: El) -> (El, El) {
     let scrim_t = crate::dialog::scrim_transition();
     let sheet_t = if reduced_motion { scrim_t } else { crate::dialog::transition() };
     let sheet = col()
@@ -284,9 +284,9 @@ pub(super) fn sheet_frame(sp: &SheetPal, win_w: f32, size: &SheetSize, reduced_m
         .absolute(((win_w - size.w) * 0.5).max(0.0), size.top)
         .w(size.w)
         .max_h(size.max_dialog_h)
-        .radius(RADIUS)
+        .radius(opencode_ui::style::control_radius(RADIUS))
         .fill(sp.chrome)
-        .elevate(sp.elevation)
+        .surface_edge(p, sp.elevation)
         .motion(Spring::NONE)
         .transition(sheet_t)
         .raise()

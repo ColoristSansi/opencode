@@ -363,7 +363,7 @@ fn item<S: PickerHost>(
             (base.label(l), t)
         }
     };
-    let mut r = base.h(MENU.row_h).w_full().pl(MENU.pad_l).pr(MENU.pad_r).gap(8.0).center_y().radius(MENU.row_radius)
+    let mut r = base.h(MENU.row_h).w_full().pl(MENU.pad_l).pr(MENU.pad_r).gap(8.0).center_y().radius(opencode_ui::style::control_radius(MENU.row_radius))
         .fill(if lit { p.hover } else { Color::TRANSPARENT })
         .transition(Transition::none())
         .on_hover_change(move |s: &mut S, inside, tx: &mut Tx| {

@@ -584,10 +584,18 @@ pub trait Elevate {
 
 impl Elevate for El {
     fn elevate(self, elevation: [Shadow; 4]) -> El {
+        // The flat shell draws no floating shadows: elevated surfaces keep their plain fill.
+        if crate::style::flat() {
+            return self;
+        }
         let soft = crate::style::settled_software();
         elevation.into_iter().filter(|s| !soft || s.blur <= 0.0).fold(self, El::box_shadow)
     }
 }
+
+/// Floating surface edges (menu, dialog, toast, floating card): elevation shadows upstream, a
+/// 1 pt `border` under the flat shell. Re-exported here beside [`Elevate`].
+pub use crate::surface::SurfaceEdge;
 
 /// Desktop's `--v2-elevation-raised` (`far` 2), `-floating` (8) and `-overlay` (16), stored
 /// back-to-front (`[far, near, ring, top]`, matching CSS paint order when folded forward): a far

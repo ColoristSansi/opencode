@@ -55,11 +55,11 @@ fn scanner_section(p: &Pal, k: &rune_kit::Kit, scan: ScanState, video_view: &run
     let mut frame = col()
         .key("server-connect-video")
         .size(260.0, 260.0)
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .border(1.0, p.border)
         .border_layout()
         .fill(p.layer1)
-        .clip_rounded(10.0)
+        .clip_rounded(opencode_ui::style::control_radius(10.0))
         .items_center()
         .justify_center();
     if mount_video {

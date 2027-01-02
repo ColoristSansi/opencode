@@ -6,7 +6,7 @@ use opencode_ui::virtual_key::with_u64_key;
 use rune::{Beat, Color, Cycle, Direction, Easing, El, LoopSpec, Sequence, el, icon};
 
 use super::icons::{Cutout, DONE_CHECK, RUN_ARC, RUN_RING, UPDATE_RING};
-use super::{RX, SIZE, TileKind, TileOpts, TileRunning, TileState, TileStatus};
+use super::{SIZE, TileKind, TileOpts, TileRunning, TileState, TileStatus, tile_radius};
 use crate::palette::Pal;
 
 const PIP: f32 = 8.0;
@@ -59,7 +59,6 @@ const GRID_PERIOD: f64 = 1.15;
 
 const TICK: f32 = 5.0;
 const TICK_INSET: f32 = 2.0;
-const TICK_RADIUS: f32 = RX - TICK_INSET;
 const ORBIT_TRAIL_DELAY: f64 = 0.11;
 
 /// `TL <-> BR`: one dot recedes from a corner, crosses, and settles into the opposite one, dimming
@@ -275,12 +274,13 @@ pub(super) fn corner_ticks_layer(p: &Pal, opts: TileOpts) -> El {
     };
     let delay = (opts.stagger % 4) as f64 * 0.24;
     let far = SIZE - TICK - TICK_INSET;
+    let tick_radius = tile_radius() - TICK_INSET;
     // (x, y, per-corner radii, per-side widths [top, right, bottom, left]) for TL, TR, BR, BL.
     let ticks = [
-        (TICK_INSET, TICK_INSET, [TICK_RADIUS, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 1.0]),
-        (far, TICK_INSET, [0.0, TICK_RADIUS, 0.0, 0.0], [1.0, 1.0, 0.0, 0.0]),
-        (far, far, [0.0, 0.0, TICK_RADIUS, 0.0], [0.0, 1.0, 1.0, 0.0]),
-        (TICK_INSET, far, [0.0, 0.0, 0.0, TICK_RADIUS], [0.0, 0.0, 1.0, 1.0]),
+        (TICK_INSET, TICK_INSET, [tick_radius, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 1.0]),
+        (far, TICK_INSET, [0.0, tick_radius, 0.0, 0.0], [1.0, 1.0, 0.0, 0.0]),
+        (far, far, [0.0, 0.0, tick_radius, 0.0], [0.0, 1.0, 1.0, 0.0]),
+        (TICK_INSET, far, [0.0, 0.0, 0.0, tick_radius], [0.0, 0.0, 1.0, 1.0]),
     ];
     let mut g = el()
         .key("corner-ticks")
@@ -375,7 +375,7 @@ pub(super) fn corner_badge(
 pub(super) fn sheen_layer(p: &Pal, opts: TileOpts) -> El {
     if opts.reduced_motion {
         let rim = p.text.alpha(if p.dark { 0.16 } else { 0.14 });
-        return el().key("sheen-static").absolute(0.0, 0.0).size(SIZE, SIZE).radius(RX).border(1.0, rim).inert().a11y_hidden();
+        return el().key("sheen-static").absolute(0.0, 0.0).size(SIZE, SIZE).radius(tile_radius()).border(1.0, rim).inert().a11y_hidden();
     }
     // Monochrome band: soft white in dark mode; soft neutral ink in light mode so it reads on both
     // Whisper and transparent Border tiles without washing out against white `bg_base`.
@@ -404,7 +404,7 @@ pub(super) fn breath_layer(p: &Pal, opts: TileOpts) -> El {
     let peak = p.text.alpha(if p.dark { 0.44 } else { 0.34 });
     // Hoist `.key("breath")` onto a static wrapper so the cycling leaf stays unkeyed for `loop_step`.
     let ring = with_cycle(
-        el().size(SIZE, SIZE).radius(RX).border(1.0, peak).inert().a11y_hidden(),
+        el().size(SIZE, SIZE).radius(tile_radius()).border(1.0, peak).inert().a11y_hidden(),
         breath_cycle(opts.stagger),
         BREATH_STILL,
         opts.reduced_motion,

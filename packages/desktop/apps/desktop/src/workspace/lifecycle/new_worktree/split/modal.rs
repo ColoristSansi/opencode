@@ -8,7 +8,7 @@ use opencode_feature_workspace_tools::new_worktree::TriggerBranch;
 use opencode_i18n::t;
 use opencode_ui::focus::FocusExt;
 use opencode_ui::keymap::Bind;
-use opencode_ui::palette::Elevate;
+use opencode_ui::palette::SurfaceEdge;
 use opencode_ui::style::UI;
 use rune::lazy::{LazyError, LazyView};
 use rune::split::SplitError;
@@ -235,9 +235,9 @@ pub(super) fn render_branch_picker(s: &App, p: &Pal) -> Option<[El; 2]> {
         .label_static(t!("rune.branch.choose"))
         .focus_return(BRANCH_TRIGGER)
         .w(243.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1)
-        .elevate(p.floating)
+        .surface_edge(p, p.floating)
         .clip_soft(0.0)
         .transition(Transition::none())
         .motion(Spring::NONE)

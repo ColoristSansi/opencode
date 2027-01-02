@@ -316,12 +316,18 @@ fn build_panel(host: &dyn QueueHost, p: &Pal, session: &str, busy: bool, ops: &d
     };
     let glass = opencode_ui::glass::is_active();
     let surface = el().key("queue-surface").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .opacity(if n == 0 { 0.0 } else { 1.0 })
         .opacity_motion(fade)
         .inert().a11y_hidden();
-    let surface = if glass { surface } else { surface.fill(p.bg_base).box_shadow(Pal::ring_in(p.border)) };
-    let shell = col().w_full().max_w(opencode_ui::style::dock_w()).radius(10.0).clip_soft(0.0).child(surface);
+    let surface = if glass {
+        surface
+    } else if opencode_ui::style::flat() {
+        surface.fill(p.bg_base).border(1.0, p.border)
+    } else {
+        surface.fill(p.bg_base).box_shadow(Pal::ring_in(p.border))
+    };
+    let shell = col().w_full().max_w(opencode_ui::style::dock_w()).radius(opencode_ui::style::control_radius(10.0)).clip_soft(0.0).child(surface);
     if n == 0 {
         return retire(shell).h(0.0);
     }

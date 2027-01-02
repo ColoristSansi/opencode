@@ -455,8 +455,10 @@ pub(crate) fn wrap_side_toggle(s: &App, p: &Pal, cx: &Cx<App>, toggle: El, top: 
     let apply_motion = |node: El| if snap { node.motion(Spring::NONE).instant_changes() } else { node.motion(crate::panels::view::SIDE_SPRING) };
     let full_panel = s.settings.full_panel();
     opencode_ui::keymap::set_panel_layout_enabled(full_panel);
-    if !full_panel || crate::view::session_in_titlebar(s) {
-        return apply_motion(toggle.pin(None, Some(top), Some(right), None));
+    // Flat shell: inline in the main column's header row (no pinned slot, no layout tray).
+    let flat = crate::view::chrome().flat;
+    if flat || !full_panel || crate::view::session_in_titlebar(s) {
+        return apply_motion(if flat { toggle } else { toggle.pin(None, Some(top), Some(right), None) });
     }
     let quiet = sw || s.reduced_motion();
     let tray_open = s.kernel.slots.try_get(&FOCUS_MODE).is_some_and(|st| st.tray.is_open());
@@ -607,9 +609,8 @@ fn resolve_hud(s: &App, st: &FocusState, app_dark: bool, forced: bool, reduced_t
     } else {
         app_dark
     };
-    if forced {
-        return (GlassScope::default(), panel_dark);
-    }
+    // The flat shell has no frosted glass: Focus Mode keeps its solid surfaces and rules.
+    if forced || opencode_ui::style::flat() { return (GlassScope::default(), panel_dark); }
     (
         GlassScope {
             surface: HudSurface::Frosted,

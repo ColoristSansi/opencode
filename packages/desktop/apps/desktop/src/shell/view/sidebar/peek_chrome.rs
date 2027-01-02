@@ -91,7 +91,7 @@ fn update_peek_pointer(s: &mut App, ev: rune::PointerEvent, tx: &mut Tx) {
     let ch = chrome();
     let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
     let in_edge = in_start_band(ev.x, ev.w, PEEK_EDGE, rtl) && ev.y >= ch.top() + EDGE_TOP && ev.y < ev.h;
-    let peek_gap = if s.peek_state_untracked().shown() { GAP_ROOM } else { 0.0 };
+    let peek_gap = if s.peek_state_untracked().shown() { super::gap_room() } else { 0.0 };
     let corridor_w = effective_w_untracked(s) + peek_gap + CORRIDOR;
     let in_corridor = in_start_band(ev.x, ev.w, corridor_w, rtl) && ev.y >= ch.row_h && ev.y < ev.h;
     set_peek_zones(s, in_edge, in_corridor, ev.pressing, tx);

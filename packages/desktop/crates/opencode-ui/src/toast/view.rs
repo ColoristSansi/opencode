@@ -4,7 +4,7 @@
 use std::borrow::Cow;
 
 use crate::focus::FocusExt as _;
-use crate::palette::{Elevate as _, Pal};
+use crate::palette::{Pal, SurfaceEdge as _};
 use crate::virtual_key::format_index_key;
 use rune::{
     Anim, Color, Edge, El, Icon, Shadow, Spring, SpringPair, TextStyle, Transition, Tx, col, el,
@@ -377,7 +377,7 @@ fn close_button_face(p: &Pal) -> El {
         .label_static(opencode_i18n::t!("ui.common.dismiss"))
         .help(opencode_i18n::t!("ui.common.dismiss"))
         .size(20.0, 20.0)
-        .radius(4.0)
+        .radius(crate::style::control_radius(4.0))
         .center()
         .hover(p.hover)
         .press(p.pressed)
@@ -601,11 +601,11 @@ fn card<S: ToastHost>(s: &S, p: &Pal, entry: &Entry<S::CustomAction>, content_sh
 fn frame_base(p: &Pal, title: &str, body: El, progress: Option<f32>) -> El {
     // A group named by its title: what it says reaches a reader once, through the announcement
     // `show` makes, not as a live region that also reads its buttons as part of the message.
-    let base = col().role("group").label(title).radius(8.0);
+    let base = col().role("group").label(title).radius(crate::style::control_radius(8.0));
     let shell = if crate::glass::is_active() {
         crate::glass::apply(base, crate::glass::GlassTier::Popover)
     } else {
-        base.fill(p.layer1).elevate(p.floating)
+        base.fill(p.layer1).surface_edge(p, p.floating)
     };
     shell
         .transition(Transition::none())
@@ -650,7 +650,7 @@ fn progress_bar(p: &Pal, title: &str, fraction: f32) -> El {
     el().key("toast-progress-clip")
         .role("none")
         .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-        .clip_rounded(8.0)
+        .clip_rounded(crate::style::control_radius(8.0))
         .child(track)
 }
 
@@ -663,12 +663,12 @@ fn toast_button_face(p: &Pal, key: &str, label: Cow<'_, str>, secondary: bool) -
         .label(label.into_owned())
         .h(24.0)
         .px(9.0)
-        .radius(4.0)
+        .radius(crate::style::control_radius(4.0))
         .center();
     let styled = if secondary {
         base
     } else {
-        base.fill(neutral_fill(p)).elevate(neutral_lift(p))
+        base.fill(neutral_fill(p)).surface_edge(p, neutral_lift(p))
     };
     styled
         .hover(p.hover)

@@ -646,7 +646,7 @@ fn fallback_card<H: SettingsHost + 'static>(p: &Pal, keys: FallbackKeys, state: 
             .child(text(t!("common.loading")).font(BODY).color(p.muted)),
     };
     let pad = if crate::rows_wrap() { 14.0 } else { 16.0 };
-    col().key(keys.card).w_full().padding(pad).radius(8.0).fill(p.layer1).box_shadow(Pal::ring_in(p.border)).child(content)
+    col().key(keys.card).w_full().padding(pad).radius(opencode_ui::style::control_radius(8.0)).fill(p.layer1).box_shadow(Pal::ring_in(p.border)).child(content)
 }
 
 fn fallback_page<H: SettingsHost + 'static>(p: &Pal, meta: FallbackMeta<'_>, switcher: Option<El>, state: LoadState) -> El {

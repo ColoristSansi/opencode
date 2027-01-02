@@ -276,12 +276,14 @@ pub(super) fn composer_footer_frame(
             .padding(8.0)
             .gap(4.0)
             .items_end()
-            .radius(crate::composer::RADIUS)
+            .radius(opencode_ui::style::control_radius(crate::composer::RADIUS))
             .children(custom_mark)
             .child(input_wrap)
             .child(actions_el);
         if opencode_ui::glass::is_active() {
             opencode_ui::glass::apply(foot, opencode_ui::glass::GlassTier::Composer)
+        } else if opencode_ui::style::flat() {
+            foot.fill(if p.dark { p.layer1 } else { p.bg_base }).border(1.0, p.border)
         } else {
             foot.fill(if p.dark { p.layer1 } else { p.bg_base }).elevate(p.raised)
         }

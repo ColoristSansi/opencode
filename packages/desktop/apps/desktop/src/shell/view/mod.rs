@@ -20,6 +20,7 @@ mod chrome;
 mod composer;
 mod draft;
 pub(crate) mod draft_location;
+mod flat;
 mod header;
 mod header_fit;
 pub(crate) mod home;
@@ -185,7 +186,7 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     opencode_ui::style::set_keyboard_inset(cx.keyboard_inset() / zoom);
     opencode_ui::style::set_keyboard_resizes_viewport(kb_resizes);
     let reserve_row = crate::plugin_host::ui::slots::pills::has_persistent_titlebar_items(s);
-    set_chrome(cx.chrome_insets(), zoom, cx.env().scale, layout, narrow, s.settings.mobile_titlebar == crate::settings::TitlebarPosition::Bottom, safe[0] > 0.0, reserve_row);
+    set_chrome(cx.chrome_insets(), zoom, cx.env().scale, layout, narrow, s.settings.mobile_titlebar == crate::settings::TitlebarPosition::Bottom, safe[0] > 0.0, reserve_row, full_screen);
     if crate::plugin_host::has_running_slot(s, opencode_plugin_spec::SlotName::WindowTop)
         && let Some([_, h]) = cx.layout_size("plugin-window-top")
     {
@@ -221,6 +222,8 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     // Tooltips are Desktop's compact `Tooltip` (`tooltip.css`, `opencode#66789`), placed and timed
     // as its Kobalte: 4px 6px padding and `--line-height-compact` (16px) line-height.
     let tip = rune_kit::TooltipStyle::from_kit(&crate::palette::kit(p), rune_kit::TooltipAppearance::Compact);
+    // Flat shell: solid tooltips with a 1 pt border, no floating drop shadow.
+    let tip = if opencode_ui::style::flat() { tip.shadows(Vec::new()).border(1.0, p.border).radius(6.0) } else { tip };
     let tip_font = opencode_ui::tooltip::compact_text_style(tip.text_style());
     let tip_key_font = rune::TextStyle { family: tip_font.family, ..opencode_ui::keycap::LABEL_SM };
     let (tip_px, tip_py) = opencode_ui::tooltip::COMPACT_PADDING;
@@ -428,8 +431,9 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     let side_tabs = s.shows_sidebar();
     // Windows side tabs: the session header rides the titlebar row (no overlay, rounded panel top).
     let header_in_titlebar = titlebar::session_in_titlebar(s);
+    let flat = chrome().flat;
     // A narrow window's panel runs edge to edge, 1 pt clear for its outline (`--shell-inline-inset`).
-    let inset = if s.narrow() { 1.0 } else { 8.0 };
+    let inset = if flat { 0.0 } else if s.narrow() { 1.0 } else { 8.0 };
     let open = *s.sidebar_open && side_tabs;
     // The side region's width comes from the row's while it's open or sliding shut (it keeps the
     // last as the far end of a close's travel); shut, nothing reads it, so a resize runs no view.
@@ -507,8 +511,9 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     // the tabs slide under its edges between the titlebar and the sidebar rather than over the
     // page. The titlebar row comes and goes at once, and below the panel while it does.
     let switching = s.switching_layout();
-    let band = titlebar::band::titlebar_band(s, p, cx, area.inset_l, area.inset_r);
-    let (band_below, band) = if switching { (band, None) } else { (None, band) };
+    let band = (!flat).then(|| titlebar::band::titlebar_band(s, p, cx, area.inset_l, area.inset_r)).flatten();
+    // Under the flat shell each column owns its header row instead of one full-width band.
+    let (band_below, band) = if flat || switching { (band.filter(|_| switching && !flat), None) } else { (None, band) };
     // Desktop's `<main>` has `contain: content` (`shell.tsx`), so Chromium rounds its origin to a
     // device pixel on its own and everything in it against that: at 1.875x, 44 pt is 82.5 px and
     // its content sits on the pixel below where its own position would round. What Desktop puts
@@ -523,6 +528,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     // side insets the frame reaches the screen's edge and the page (`panel`) sits inside them.
     let sw = opencode_ui::style::settled_software();
     let surface = |frame: El| {
+        if flat { return flat::surface(frame, p); }
         let frame = frame.transition(rune::Transition::none()).grow(1.0).shrink().min_w(0.0).min_h(0.0).ml(sb.panel_inset_x).mt(chrome().top()).mr(sb.panel_inset_x).mb(sb.panel_mb)
             .fill(p.bg_base).elevate(p.raised);
         let frame = if sb.narrow_bleed_x { frame.corners([10.0, 10.0, 0.0, 0.0]) } else { frame.radius(10.0) };
@@ -531,10 +537,10 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
             if switching { frame.raise() } else { frame }
         } else if switching { frame.motion(GLIDE).raise() } else { frame.motion(crate::panels::view::SIDE_SPRING).motion_snaps() }
     };
-    let top_r = if !s.narrow() && !s.settings_open() && !header_in_titlebar && session::pose::timeline_owns_pose(s).is_some() { 0.0 } else { 10.0 };
+    let top_r = if flat { 0.0 } else if !s.narrow() && !s.settings_open() && !header_in_titlebar && session::pose::timeline_owns_pose(s).is_some() { 0.0 } else { 10.0 };
     let bottom_switcher_shown = chrome().bottom && kb <= 0.0 && !kb_resizes;
-    let drop_bot_r = if sb.narrow_bleed_x { 0.0 } else { 10.0 };
-    let bot_r = if sb.narrow_bleed_x || (!bottom_switcher_shown && crate::surfaces::files::narrow_owns_pose(s)) { 0.0 } else { 10.0 };
+    let drop_bot_r = if flat || sb.narrow_bleed_x { 0.0 } else { 10.0 };
+    let bot_r = if flat || sb.narrow_bleed_x || (!bottom_switcher_shown && crate::surfaces::files::narrow_owns_pose(s)) { 0.0 } else { 10.0 };
     // On wide desktop `Route::Session` with no bottom panel/dock or debug bar touching the outer
     // 10 pt bottom corners, the centered composer dock sits inset on `p.bg_base` inside `surface`'s
     // rounded frame; using axis-aligned `clip_soft(0.0)` avoids a full-panel rounded-clip render pass.
@@ -584,7 +590,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
                 Route::Session { id, .. } => session_page(s, p, id),
                 Route::Draft(_) => draft_region(s, p, panel_sz),
             } });
-        let drop_overlay = (!focused_pane).then(|| crate::dropzone::overlay(s, p, panel_sz).clip_corners([10.0, 10.0, drop_bot_r, drop_bot_r]));
+        let drop_overlay = (!focused_pane).then(|| crate::dropzone::overlay(s, p, panel_sz).clip_corners([top_r, top_r, drop_bot_r, drop_bot_r]));
         let page = col()
             .key("panel")
             .role("main")
@@ -597,7 +603,9 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
             .children(drop_overlay);
         #[cfg(not(target_arch = "wasm32"))]
         let page = crate::dropzone::page(page);
-        let panel = if area.inset_l + area.inset_r + area.inset_b > 0.0 || sb.narrow_bleed_x {
+        let panel = if flat {
+            surface(flat::main_column(s, p, cx, page))
+        } else if area.inset_l + area.inset_r + area.inset_b > 0.0 || sb.narrow_bleed_x {
             surface(col().key("panel-frame").pl(area.inset_l).pr(area.inset_r).pb(sb.panel_pb)).child(page.grow(1.0).w_full().min_h(0.0))
         } else {
             surface(page)
@@ -625,10 +633,9 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     let allow_bar_hover = leaving_w.is_none() && !s.kernel.slots.untracked(&crate::panels::SIDE).is_side_flying();
     let hide_covered = |node: El| if covered { node.opacity(0.0).inert().a11y_hidden() } else { node };
     let mut root = root
-        // The hover peek's zones only listen for the pointer, which reaches them under anything:
-        // under the sidebar and the page, a right-click lands on the row under the pointer
-        // rather than on them, and its menu opens.
-        .children(sidebar::peek(s))
+        // The hover peek's zones only listen for the pointer; the flat shell keeps them above the
+        // main column, which now reaches the window's start edge.
+        .children(if flat { Vec::new() } else { sidebar::peek(s) })
         .child(sidebar_region(s, p))
         .child(hide_covered(main_content))
         // Toggle review is pinned at the header's trailing edge (or, when the Windows side-tab
@@ -636,7 +643,7 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
         // `paint_order(1)`; placing it after `main-content` keeps it out of Tab order ahead of
         // left-side header controls while leaving layout, stacking, and scroll-bar hover targeting
         // unchanged.
-        .children((!covered).then(|| crate::panels::view::side_toggle(s, p)).flatten().map(|toggle| {
+        .children((!covered && !flat).then(|| crate::panels::view::side_toggle(s, p)).flatten().map(|toggle| {
             let btn = match s.active_session_id() {
                 Some(id) if !crate::panels::view::toggle_in_strip(s) && allow_bar_hover => {
                     rune_kit::ScrollBar::scroll_bar_hover(toggle.el, &format!("scroll-{id}"))
@@ -651,7 +658,8 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
                 .paint_order(1)
                 .paint_contained(origin)
         }))
-        .child(hide_covered(crate::panels::view::side_region(s, p, win_w, bottom_reserve, main, cx)));
+        .child(hide_covered(crate::panels::view::side_region(s, p, win_w, bottom_reserve, main, cx)))
+        .children(if flat { sidebar::peek(s) } else { Vec::new() });
     if focused_pane || leaving_w.is_some() {
         root = root.children(crate::shell::focus_mode::floating_layer(s, p, cx, main_x, measured_w, bottom_reserve, leaving_w).into_iter().map(hide_covered));
     }
@@ -707,14 +715,9 @@ fn shell(s: &App, p: &Pal, cx: &mut Cx<App>, zoom: f32) -> El {
     }
     body = body
         .children(band_below)
-        // The empty inset above the panels moves the window, as the titlebar does; on Windows
-        // it's the titlebar row itself. Keep it `.unmirrored()` and reserve both physical chrome
-        // edges so LTR right-edge and RTL mirrored left-edge controls are never overlapped.
-        .child({
-            let (left, right) = chrome().physical_chrome_insets();
-            el().key("drag-inset").pin(Some(left), Some(0.0), Some(right), None).h(chrome().chrome_top()).window_drag_thresholded().unmirrored()
-        })
-        // The titlebar row before the page, as in Desktop's DOM, so Tab reaches it first.
+        // The empty inset above the panels moves the window, as the titlebar does (flat swaps it
+        // for the column rows' own drag regions). The titlebar row comes first in Tab order.
+        .child(flat::body_pins(flat))
         .children(band)
         .child(crate::plugin_host::services::shaders::apply(s, opencode_plugin_spec::ShaderTarget::Content, el().key("window-main").grow(1.0).shrink().min_w(0.0).h_full().child(root)))
         .children(right.elements);

@@ -1,5 +1,7 @@
 use std::rc::Rc;
 
+use opencode_ui::palette::SurfaceEdge as _;
+
 use super::*;
 use crate::popup::MenuButton as _;
 use crate::popup::{self, Item, Menu};
@@ -519,9 +521,9 @@ pub(crate) fn home_projects_popover(s: &App, p: &Pal) -> Option<[El; 2]> {
         .anchored("home-projects-trigger", Side::Bottom, if scope { Align::End } else { Align::Start }, if scope { 8.0 } else { 6.0 })
         .w(width)
         .padding(6.0)
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .fill(p.bg_base)
-        .elevate(p.floating)
+        .surface_edge(p, p.floating)
         .transition(rune::Transition::none())
         .motion(Spring::NONE)
         .on_press(|_: &mut App| {})

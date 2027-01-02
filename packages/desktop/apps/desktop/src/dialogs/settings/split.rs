@@ -710,7 +710,7 @@ fn skeleton_bar(p: &Pal, w: f32, h: f32, alpha: f32) -> El {
 }
 
 fn loading_skeleton(p: &Pal, (width, _): (f32, f32)) -> El {
-    let card = col().w_full().padding(20.0).gap(16.0).radius(8.0).fill(p.layer1).border(0.5, p.border_muted)
+    let card = col().w_full().padding(20.0).gap(16.0).radius(opencode_ui::style::control_radius(8.0)).fill(p.layer1).border(0.5, p.border_muted)
         .child(skeleton_bar(p, 180.0, 12.0, 0.9))
         .child(skeleton_bar(p, 320.0, 10.0, 0.55))
         .child(skeleton_bar(p, 260.0, 10.0, 0.45));
@@ -760,7 +760,7 @@ fn failed_view(p: &Pal, err: &LazyError<SplitError>) -> El {
         .build(k)
         .key("settings-split-close");
     col().key("settings-split-failed").w_full().h_full().center().padding(24.0).fill(p.bg_base).child(
-        col().w_full().max_w(380.0).padding(20.0).gap(12.0).radius(10.0).fill(p.layer1).border(0.5, p.border_muted)
+        col().w_full().max_w(380.0).padding(20.0).gap(12.0).radius(opencode_ui::style::control_radius(10.0)).fill(p.layer1).border(0.5, p.border_muted)
             .child(text(title).font(widgets::BODY_MED).color(p.text).wrap().w_full())
             .child(text(detail).font(widgets::BODY).color(p.muted).wrap().w_full())
             .child(row().gap(8.0).pt(4.0).child(primary).child(close)),

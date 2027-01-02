@@ -111,7 +111,7 @@ fn server_row(s: &App, p: &Pal, v: &ServerView, selected: bool, collapsed: bool)
     if let Some(badge) = v.conn.label() {
         // `rounded-[3px] border px-1 py-0.5 text-[9px] leading-none text-muted`.
         label = label.child(
-            row().key("badge").px(4.0).py(2.0).radius(3.0).box_shadow(Pal::ring_in(p.border)).child(text(badge).font(rune::TextStyle::new(9.0, 440.0).lh(9.0)).color(p.muted)),
+            row().key("badge").px(4.0).py(2.0).radius(opencode_ui::style::badge_radius(3.0)).box_shadow(Pal::ring_in(p.border)).child(text(badge).font(rune::TextStyle::new(9.0, 440.0).lh(9.0)).color(p.muted)),
         );
     }
     let focus_key = key.clone();

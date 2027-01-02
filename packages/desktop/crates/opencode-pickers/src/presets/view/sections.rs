@@ -275,7 +275,7 @@ fn note_banner(p: &Pal, key: &'static str, glyph: El, msg: String) -> El {
         .py(6.0)
         .gap(8.0)
         .center_y()
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .fill(p.hover)
         .child(glyph)
         .child(

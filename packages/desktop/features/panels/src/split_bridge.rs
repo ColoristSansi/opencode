@@ -216,7 +216,7 @@ pub(crate) fn open_side_body<H: PanelsHost + 'static>(p: &Pal, call: OpenSideBod
     if !call.col_open && !call.sliding { subscribe_ready(); return None; }
     defer_load(call.col_open);
     let wrap = col().key("side-body-clip").w_full().grow(1.0).min_h(0.0);
-    let wrap = if call.sliding || call.resizing_w { wrap.clip_soft(0.0) } else { wrap.clip_rounded(10.0) };
+    let wrap = if call.sliding || call.resizing_w { wrap.clip_soft(0.0) } else { wrap.clip_rounded(opencode_ui::style::container_radius(10.0)) };
     Some(wrap.child(pane_placeholder::<H>(p, "side-body-loading", call.compact)))
 }
 

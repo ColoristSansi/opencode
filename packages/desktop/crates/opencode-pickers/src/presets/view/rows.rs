@@ -238,7 +238,7 @@ fn preset_row_inner(
         .pr(5.0)
         .gap(8.0)
         .center_y()
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .fill(if d.is_active {
             p.pressed
         } else {

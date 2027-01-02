@@ -10,7 +10,7 @@ use browser_pane::PickedElement;
 use opencode_ui::compact_comment::{
     CompactAction, Field, FollowUp, compact_action_shell, compact_input_field, preview_bar,
 };
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 use rune::machine::{Attempt, Seq};
 use rune::{
     Cursor, El, Spring, TextEdit, TextStyle, Transition, Tx, Waker, col, el,
@@ -462,8 +462,8 @@ fn overlay_card<H: 'static>(
         .bar(opencode_ui::scroller::Bar::MenuScroll)
         .build::<H>(p, col().w_full().max_h(max_h), shell);
     col()
-        .key(key).paint_contained_self().w(width).radius(radius).fill(p.layer1)
-        .elevate(elevation).clip_soft(0.0).transition(Transition::none()).motion(Spring::NONE)
+        .key(key).paint_contained_self().w(width).radius(opencode_ui::style::control_radius(radius)).fill(p.layer1)
+        .surface_edge(p, elevation).clip_soft(0.0).transition(Transition::none()).motion(Spring::NONE)
         .preserve_focus_on_press(true).on_background_press(|_: &mut H| {}).child(body)
 }
 

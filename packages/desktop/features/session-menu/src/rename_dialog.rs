@@ -13,7 +13,7 @@ use opencode_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{Cx, El, TextEdit, Tx, WakeKey, col, row, spacer, text};
 use rune_kit::{ButtonVariant, TextInput};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 
 use crate::generate_title::{disarm_wake, sync_wake};
 use crate::host::{Offered, SessionMenuHost, on_server};
@@ -284,7 +284,7 @@ pub fn view<H: SessionMenuHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El>
         .label_static(title)
         .radius(6.0)
         .fill(p.layer1)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .clip_soft(0.0)
         .modal_tx(true, |s: &mut H, tx: &mut Tx| cancel(s, tx))
         .child(row().key("rename-dialog-header").w_full().padding(16.0).child(text(title).font(crate::view::TITLE).color(p.text)))

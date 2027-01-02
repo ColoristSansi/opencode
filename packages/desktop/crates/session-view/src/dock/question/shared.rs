@@ -63,10 +63,12 @@ fn wrap_body_card_inner(p: &Pal, fade: Transition, header: El, options: Option<E
     let (pad, gap, max_h) = layout;
     let base = col()
         .key("question").w_full().pt(pad[0]).pr(pad[1]).pb(pad[2]).pl(pad[3]).gap(gap)
-        .radius(crate::composer::RADIUS).transition(fade)
+        .radius(opencode_ui::style::control_radius(crate::composer::RADIUS)).transition(fade)
         .child(header).children(options).children(extra);
     let body = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Popover)
+    } else if opencode_ui::style::flat() {
+        base.fill(p.bg_base).border(1.0, p.border)
     } else {
         base.fill(p.bg_base).elevate(p.raised)
     };

@@ -5,7 +5,7 @@
 
 use hex_client::Fix;
 use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::style::{UI_SMALL, activity_ring_sized, bubble_font};
 use rune::{Align, El, Icon, MotionIntent, Side, Spring, Transition, Tx, col, el, icon, row, text};
 
@@ -246,14 +246,14 @@ fn notice_frame(el: El, p: &Pal, key: &str, max_w: f32) -> El {
         .motion(Spring::NONE)
         .instant_changes()
         .preserve_focus_on_press(true)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .px(NOTICE_PAD_X)
         .py(8.0)
         .max_w(max_w);
     if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Popover)
     } else {
-        base.fill(p.layer1).elevate(p.floating)
+        base.fill(p.layer1).surface_edge(p, p.floating)
     }
 }
 

@@ -3,7 +3,7 @@
 
 use opencode_i18n::t;
 use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 use opencode_ui::scroller::scroller;
 use opencode_ui::virtual_key::with_prefixed_key;
 use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
@@ -348,7 +348,7 @@ pub fn dialog<H: SettingsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> 
                         row()
                             .px(10.0)
                             .py(10.0)
-                            .radius(10.0)
+                            .radius(opencode_ui::style::control_radius(10.0))
                             .fill(Color::WHITE)
                             .center()
                             .child(rune::icon(owned, 180.0).color(Color::BLACK)),
@@ -409,14 +409,14 @@ pub fn dialog<H: SettingsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El> 
         col().w_full().shrink().min_h(0.0),
         body,
     );
-    let inner = col().w_full().shrink().min_h(0.0).clip_rounded(12.0).child(header).child(scroll_body);
+    let inner = col().w_full().shrink().min_h(0.0).clip_rounded(opencode_ui::style::control_radius(12.0)).child(header).child(scroll_body);
     let card = col()
         .key("device-pair-card")
         .role("dialog")
         .label(t!("rune.settings.devices.pair.modalTitle").to_owned())
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.layer1)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .modal_tx(true, |s: &mut H, tx: &mut Tx| {
             close_dialog(s, tx);
         })

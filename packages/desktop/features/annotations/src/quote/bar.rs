@@ -3,7 +3,7 @@
 use opencode_ui::virtual_key::with_prefixed_key;
 use rune::{Cx, El, TextStyle, Transition, Tx, icon, row, text};
 use session_view::composer::composer_fill;
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 
 use super::{OUTLINE_QUOTE, QuoteHost, add, comment};
 
@@ -186,7 +186,7 @@ fn bar_frame_shell(p: &Pal, truncated: bool, button: El) -> El {
         .padding(2.0)
         .gap(2.0)
         .center_y()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         // It comes, goes and moves at once.
         .transition(Transition::none())
         .motion(rune::Spring::NONE)
@@ -199,7 +199,7 @@ fn bar_frame_shell(p: &Pal, truncated: bool, button: El) -> El {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Pill)
     } else {
         // --v2-elevation-raised.
-        base.fill(composer_fill(p)).elevate(p.raised)
+        base.fill(composer_fill(p)).surface_edge(p, p.raised)
     }
 }
 

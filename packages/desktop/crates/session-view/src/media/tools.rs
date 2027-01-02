@@ -115,7 +115,7 @@ fn gallery_for_tool_inner(
         let w = (TILE_H * aspect).clamp(TILE_H * 0.6, max_w).round();
         let h = TILE_H;
         let ring = tile_ring("border", p.border);
-        let base = el().key(k.clone()).label(f.name.clone()).size(w, h).radius(bento::RADIUS).fill(p.layer2);
+        let base = el().key(k.clone()).label(f.name.clone()).size(w, h).radius(opencode_ui::style::control_radius(bento::RADIUS)).fill(p.layer2);
         match state {
             TileState::Ready(img) => {
                 has_tiles = true;

@@ -267,7 +267,7 @@ fn unloaded_jump_failed<S: TimelineHost>(p: &Pal, id: &str, stale: bool, has_pil
         .h(28.0)
         .px(10.0)
         .center()
-        .radius(14.0)
+        .radius(opencode_ui::style::control_radius(14.0))
         .fill(p.layer1)
         .border(0.5, p.border_muted)
         .focus_default(p)

@@ -8,7 +8,7 @@ use opencode_kit::mention::SessionRef;
 use rune::{Align, Cx, El, Side, Spring, TextStyle, Transition, Tx, WakeKey, col, el, row, text};
 
 use crate::TimelineHost;
-use crate::palette::{Elevate as _, Pal};
+use crate::palette::{Pal, SurfaceEdge as _};
 use crate::user_parts::session_of_link;
 
 /// Card width in logical points (`276 pt`, matching V2 session hover cards).
@@ -395,6 +395,7 @@ fn card_version(p: &Pal, id: &str, info: &SessionRef, age: Option<&str>, rect: [
         opencode_ui::readability::stamp(),
         rune::theme::blends_srgb(),
         f32_bits(crate::scroller::device_scale()),
+        opencode_ui::style::flat(),
     )
         .hash(&mut h);
     // `locale()` records the reactive i18n read outside `rune::memo` (which pauses tracking);
@@ -465,7 +466,7 @@ fn build_card(p: &Pal, id: &str, info: &SessionRef, age: Option<&str>, rect: [f3
     if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(card, opencode_ui::glass::GlassTier::Popover)
     } else {
-        card.fill(p.layer1).elevate(p.floating)
+        card.fill(p.layer1).surface_edge(p, p.floating)
     }
 }
 

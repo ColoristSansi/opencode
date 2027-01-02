@@ -3,7 +3,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::Pal;
 use rune::{Anim, El, col, el};
 
 use super::super::{SIDE_SPRING, toggle_in_strip, toggle_in_strip_when_open};
@@ -23,11 +23,7 @@ use crate::state::{
 };
 use crate::{SessionPane, SessionTabs};
 use crate::width::{side_width, split_ratio};
-
-/// How far the open side card's elevation shows past the side region's start edge.
-const SIDE_BLEED: f32 = 4.0;
-/// Corner radius of the raised side card and its fade scrim.
-const CARD_RADIUS: f32 = 10.0;
+use super::flat::{CARD_RADIUS, card_frame, card_radius, flat, side_bleed, side_rule_left};
 
 pub(super) struct SideFramePrep {
     pub on_session: bool,
@@ -302,7 +298,7 @@ pub(super) fn prepare_open_side_body<'a>(
     // so the cached region never subscribes to `&*self.route` or global `resolved_gen`.
     let reg = resolve_side_region(host);
     let unlisted = crate::state::routed_unlisted(host);
-    let bottom_w = (side.laid_w.get() - host.sidebar_shown_w() - 16.0).max(0.0);
+    let bottom_w = (side.laid_w.get() - host.sidebar_shown_w() - crate::width::row_inset_x2()).max(0.0);
     let (panes, held, cs_key, csp_key, pose_target, active_follows_open, reg_stamp) =
         match reg.as_deref() {
             Some(r) => {
@@ -354,7 +350,7 @@ pub(super) fn prepare_open_side_body<'a>(
     } else {
         toggle_in_strip_when_open(host)
     };
-    let bottom_corners = side_bottom_corners(panes, pose_target);
+    let bottom_corners = if flat() { None } else { side_bottom_corners(panes, pose_target) };
     if prep.resizing_bottom && panes.len() > 1 {
         // Keep the lower split pane's live height synced to exact `col_h` when `side-body-{id}`
         // hits its memo on a commit (including if `bottom_reserve` changes while dragging).
@@ -476,7 +472,7 @@ pub(super) fn finish_side_region(
     let column = col()
         .key("side-column")
         .pin(
-            (!hold_end || follow_slot).then_some(SIDE_BLEED + prep.left_inset),
+            (!hold_end || follow_slot).then_some(side_bleed() + prep.left_inset),
             Some(prep.layer_top),
             right,
             Some(eff.col_bottom - (prep.layer_top - prep.top)),
@@ -506,6 +502,9 @@ pub(super) fn finish_side_region(
     if let Some(card) = card {
         column = column.child(card);
     }
+    if let Some(rule) = side_rule_left(p) {
+        column = column.child(rule);
+    }
     let shown = prep.col_open || prep.sliding;
     if prep.col_open && prep.resizing_w {
         column = column.child(
@@ -529,12 +528,12 @@ pub(super) fn finish_side_region(
         .frame_motion(Anim::INSTANT)
         .child(if prep.col_open { column } else { column.inert() })
         .children(show_scrim.then(|| {
-            trailing_toggle_scrim(p, prep.layer_top, CARD_RADIUS, 8.0 - clip_right)
+            trailing_toggle_scrim(p, prep.layer_top, card_radius(), 8.0 - clip_right)
         }))
         .child(side_dim(
             p,
-            [SIDE_BLEED + prep.left_inset, prep.layer_top, col_bottom_inset, eff.w],
-            CARD_RADIUS,
+            [side_bleed() + prep.left_inset, prep.layer_top, col_bottom_inset, eff.w],
+            card_radius(),
             prep.col_open,
             prep.sliding,
             eff.expanded,
@@ -557,7 +556,7 @@ pub(super) fn finish_side_region(
     }
     let clip = col()
         .key("side-region-clip")
-        .pin(Some(-SIDE_BLEED), Some(0.0), Some(clip_right), Some(0.0))
+        .pin(Some(-side_bleed()), Some(0.0), Some(clip_right), Some(0.0))
         .clip_soft(0.0)
         .frame_motion(Anim::INSTANT)
         .child(col_area)
@@ -590,7 +589,7 @@ pub(super) fn prepare_story_card<'a>(
     let geom_known = width.is_finite() && width > 0.0 && height.is_finite() && height > 0.0;
     let ratio = split_ratio(host);
     let panes = visible_side_panes(host, &reg);
-    let bottom_w = (host.side().laid_w.get() - host.sidebar_shown_w() - 16.0).max(0.0);
+    let bottom_w = (host.side().laid_w.get() - host.sidebar_shown_w() - crate::width::row_inset_x2()).max(0.0);
     let pose_target = crate::menus::designated_pose_pane(host, &reg, width, bottom_w, geom_known);
     let held = (
         closing_side_entry(host, &reg, SessionPane::Side),
@@ -633,15 +632,13 @@ pub(super) fn finish_story_card(
         .size(width, height)
 }
 
-#[inline(never)]
-fn card_frame(p: &Pal) -> El {
-    col().w_full().radius(CARD_RADIUS).fill(p.bg_base).elevate(p.raised)
-}
-
 pub(super) fn side_bottom_corners(
     panes: &[SessionPane],
     pose_target: Option<(SessionPane, crate::menus::PosePaneTarget)>,
 ) -> Option<[f32; 2]> {
+    if flat() {
+        return None;
+    }
     panes
         .last()
         .and_then(|&last| pose_target.and_then(|(p, t)| (p == last).then_some(t.bottom_corners())))
@@ -658,6 +655,9 @@ pub(super) fn wrap_body_clip(
     bottom_corners: Option<[f32; 2]>,
 ) -> El {
     let mut wrap = col().key("side-body-clip").w_full().grow(1.0).min_h(0.0);
+    if flat() {
+        return wrap.clip_soft(0.0).child(body);
+    }
     // While the side slot slides open or shut (`slot_w < w`), `side-region-clip` cuts across the
     // panel; axis-aligned `clip_soft(0.0)` avoids forcing an off-screen pass (`cut != mask`) each
     // slide frame, while settled open restores exact rounded clipping with zero extra passes.

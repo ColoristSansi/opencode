@@ -8,7 +8,7 @@ use std::sync::Arc;
 use opencode_i18n::t;
 use opencode_search::case_fold::{contains_fold, lower_query};
 use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::popover;
 use opencode_ui::theme_swatch;
 use opencode_ui::themes;
@@ -474,7 +474,7 @@ fn popover_portals_inner(
         .w_full()
         .shrink()
         .min_h(0.0)
-        .clip_rounded(8.0)
+        .clip_rounded(opencode_ui::style::control_radius(8.0))
         .child(search_row)
         .child(rule(0.5, p.border))
         .child(body);
@@ -485,9 +485,9 @@ fn popover_portals_inner(
             .role("listbox")
             .label_static(t!("settings.general.row.theme.title"))
             .w(304.0)
-            .radius(8.0)
+            .radius(opencode_ui::style::control_radius(8.0))
             .fill(p.layer1)
-            .elevate(p.floating)
+            .surface_edge(p, p.floating)
             .transition(Transition::none())
             .motion(rune::Spring::NONE)
             .instant_changes()

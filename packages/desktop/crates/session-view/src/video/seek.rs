@@ -225,9 +225,10 @@ fn peek(p: &Pal, c: &Clip) -> El {
         let (w, h) = if frame { (fw, fh + 21.0) } else { (STAMP_W, 23.0) };
         (w, h, mid(&c.player) - h - 11.0)
     };
-    let mut tip = el().key("peek").absolute(0.0, y).size(w, h).radius(7.0).continuous_corners()
+    let r = opencode_ui::style::control_radius(7.0);
+    let mut tip = el().key("peek").absolute(0.0, y).size(w, h).radius(r).continuous_corners()
         .fill(p.bg_base).box_shadow(Pal::ring_in(p.border))
-        .clip_rounded(7.0).live_offset(&c.track.peek_offset).live_opacity(&c.track.peek_alpha)
+        .clip_rounded(r).live_offset(&c.track.peek_offset).live_opacity(&c.track.peek_alpha)
         .a11y_hidden().inert();
     if frame {
         // The two views sample the SAME decoded surface. No thumbnail download, second

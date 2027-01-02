@@ -82,7 +82,7 @@ pub fn glyph(p: &Pal, look: Look, provider: &str, model: &str, name: &str) -> Op
         Look::None => return None,
         Look::Bare => return found.map(|i| icon(i, BARE).key("provider-glyph").color(p.icon_muted)),
         Look::Whisper => {
-            let box_el = el().key("provider-box").size(BOX, BOX).radius(RADIUS).center();
+            let box_el = el().key("provider-box").size(BOX, BOX).radius(opencode_ui::style::badge_radius(RADIUS)).center();
             let box_el = if opencode_ui::glass::is_active() {
                 box_el.fill(p.layer2).border(0.5, p.border_muted)
             } else {

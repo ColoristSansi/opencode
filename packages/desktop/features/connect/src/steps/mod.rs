@@ -293,7 +293,7 @@ fn console_option_row(p: &Pal, key: &'static str, glyph: &'static rune::Icon, ti
 
 #[inline(never)]
 fn build_console_start_layout(p: &Pal, sign_in_row: El, api_key_row: Option<El>) -> El {
-    let mut options = col().w_full().radius(8.0).border(1.0, p.border).fill(p.layer1).clip_soft(0.0).child(sign_in_row);
+    let mut options = col().w_full().radius(opencode_ui::style::control_radius(8.0)).border(1.0, p.border).fill(p.layer1).clip_soft(0.0).child(sign_in_row);
     if let Some(api_key_row) = api_key_row {
         options = options.child(rune::hairline(p.border).w_full()).child(api_key_row);
     }

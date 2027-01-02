@@ -2,7 +2,7 @@
 //! again when the pointer releases. Layout reads track scrolling, resizing and unmounting.
 
 use rune::{Cx, El, Tx, WakeKey, row, text};
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 use session_view::style::UI_MED;
 
 use super::{LineCommentsHost, Range, Spot, machine};
@@ -175,9 +175,9 @@ fn toolbar_shell(p: &Pal, button: El) -> El {
         .label_static(opencode_i18n::t!("ui.lineComment.actions"))
         .keeps_text_selection()
         .padding(2.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1)
-        .elevate(p.raised)
+        .surface_edge(p, p.raised)
         .child(button)
 }
 

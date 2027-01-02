@@ -6,6 +6,8 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::rc::Rc;
 
+use opencode_ui::palette::SurfaceEdge as _;
+
 use super::preview::Look;
 use super::*;
 use crate::session_menu::Target;
@@ -507,7 +509,7 @@ fn build_pill(
     let tail_box = || el().key("tail").pin(None, Some((super::ROW_H - SLOT) * 0.5), Some(SLOT_END), None).size(SLOT, SLOT);
     let tail = (!is_editing).then(|| match drag_count {
         Some(n) => Some(cut(row().key("drag-count").pin(None, Some(5.0), Some(SLOT_END), None).h(18.0).min_w(18.0).px(5.0)
-            .center().radius(9.0).fill(p.bg_accent).a11y_hidden().child(text(n.to_string()).font(BADGE_FONT).color(Color::WHITE)))),
+            .center().radius(opencode_ui::style::badge_radius(9.0)).fill(p.bg_accent).a11y_hidden().child(text(n.to_string()).font(BADGE_FONT).color(Color::WHITE)))),
         None if look == Look::Still => status.map(|st| cut(tail_box().child(in_slot(st)))),
         None => {
             let close_uid: Rc<str> = uid.map_or_else(|| Rc::from(m.uid), Rc::clone);
@@ -600,7 +602,7 @@ fn build_pill(
     });
     let mut pill = pill.children(slot_age);
     pill = if lifted {
-        pill.motion(super::GLIDE).elevate(p.floating)
+        pill.motion(super::GLIDE).surface_edge(p, p.floating)
     } else {
         let motion = if look == Look::Live { Spring::NONE } else { super::GLIDE };
         pill.motion(motion).box_shadow(Pal::ring_in(super::look::pill_ring(p, m.picked)))

@@ -8,7 +8,7 @@ use opencode_ui::popover::ViewportWindow;
 use opencode_ui::virtual_key::{with_prefixed_key, with_u64_key};
 use rune::{Color, Cx, El, TextStyle, Transition, Tx, col, el, row, text};
 use session_view::composer::composer_fill;
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 use session_view::scroller::{Bar, scroller};
 use session_view::style::UI;
 
@@ -154,7 +154,7 @@ fn frame_shell(p: &Pal, width: f32, list_h: f32, search: El, row_els: Vec<El>, w
         .above("composer", 8.0)
         .w(width)
         .padding(PAD)
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .clip_soft(0.0)
         .transition(Transition::none())
         .preserve_focus_on_press(true)
@@ -164,7 +164,7 @@ fn frame_shell(p: &Pal, width: f32, list_h: f32, search: El, row_els: Vec<El>, w
     if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Popover)
     } else {
-        base.elevate(p.raised).fill(composer_fill(p))
+        base.surface_edge(p, p.raised).fill(composer_fill(p))
     }
 }
 

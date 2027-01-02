@@ -632,7 +632,7 @@ fn overlay_inner(s: &dyn ops::DetailsOps, p: &Pal, window_size: &dyn Fn() -> [f3
         }
     }
 
-    let (scrim, sheet) = sheet_frame(&sp, win_w, &size, s.reduced_motion(), body);
+    let (scrim, sheet) = sheet_frame(p, &sp, win_w, &size, s.reduced_motion(), body);
     vec![scrim, s.wrap_modal(sheet)]
 }
 

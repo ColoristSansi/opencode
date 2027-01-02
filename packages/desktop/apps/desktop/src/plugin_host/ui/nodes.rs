@@ -225,7 +225,7 @@ fn flyout_row(a: &mut NodeArgs) -> Result<El, String> {
         .pr(pr)
         .gap(8.0)
         .center_y()
-        .radius(radius)
+        .radius(opencode_ui::style::control_radius(radius))
         .hover_motion(rune::Anim::INSTANT, rune::Anim::INSTANT);
     // An open row's fill is the hover fill (`[data-expanded]`), which the pointer doesn't add to.
     r = if expanded { r.fill(pal.hover) } else { r.hover(pal.hover) };

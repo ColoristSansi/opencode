@@ -215,12 +215,13 @@ fn chips_inner(s: &dyn ops::ChipsOps, p: &Pal) -> Option<El> {
     } else {
         Transition::none()
     };
+    let top_r = opencode_ui::style::control_radius(crate::composer::RADIUS);
     let mut out = el()
         .key("attachments")
         .transition(arrival)
         .w_full()
         // The fades keep to the composer's rounded top corners.
-        .clip_corners([10.0, 10.0, 0.0, 0.0])
+        .clip_corners([top_r, top_r, 0.0, 0.0])
         // Only the outer strip fades in. The individual chips mount whole.
         .child(strip.instant_entrances());
     if !glass {

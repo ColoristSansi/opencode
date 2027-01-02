@@ -5,7 +5,7 @@
 use rune::{Color, El, Icon, MotionIntent, Shadow, Spring, TextStyle, Transition, col, el, icon, row, text};
 use rune_kit::{Badge, Button, ButtonVariant};
 use crate::focus::FocusExt;
-use crate::palette::{Elevate as _, Pal, kit};
+use crate::palette::{Pal, SurfaceEdge as _, kit};
 use crate::virtual_key::{format_u64, with_prefixed_key};
 
 pub use crate::dialog::DialogSize;
@@ -150,7 +150,7 @@ pub fn provider_mark(id: &str, color: Color) -> El {
 
 /// `--v2-elevation-overlay` on a dialog surface.
 pub fn overlay(p: &Pal, e: El) -> El {
-    e.elevate(p.overlay)
+    e.surface_edge(p, p.overlay)
 }
 
 /// The window a dialog clamps its size to, in zoomed points, clear of phone safe-area insets
@@ -205,12 +205,12 @@ pub fn sized_modal(key: &str, p: &Pal, size: DialogSize, fit: Fit, win: [f32; 2]
 pub enum DialogKind { Form, List }
 
 pub fn dialog_card(p: &Pal, kind: DialogKind) -> El {
-    let base = col().role("dialog").radius(12.0).motion(rune::Spring::NONE);
+    let base = col().role("dialog").radius(crate::style::control_radius(12.0)).motion(rune::Spring::NONE);
     if crate::glass::is_active() {
         return crate::glass::apply(base, crate::glass::GlassTier::Menu);
     }
     let fill = match kind { DialogKind::Form => p.layer1, DialogKind::List => p.bg_base };
-    base.fill(fill).elevate(p.overlay)
+    base.fill(fill).surface_edge(p, p.overlay)
 }
 
 /// Keep danger buttons quiet at rest, as in packages/ui/src/actions/button/button.css.
@@ -265,8 +265,11 @@ pub fn submit_surface(base: El, p: &Pal, live: bool) -> El {
             shadow(-1.0, 2.0, 0.0, black.alpha(0.06), true),
         ]
     };
+    let flat = crate::style::flat();
     let b = elevation
         .into_iter()
+        // Flat shell drops the drop shadows; the hairline ring and inset highlights stay.
+        .filter(|s| !flat || s.inset || s.blur <= 0.0)
         .fold(base.fill(dim(p.q.submit)), El::box_shadow)
         .gradient(white.alpha((if p.dark { 0.6 } else { 0.2 }) * a), white.alpha(0.0))
         .motion(Spring::NONE)

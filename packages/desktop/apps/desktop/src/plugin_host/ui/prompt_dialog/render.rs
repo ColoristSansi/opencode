@@ -1,7 +1,7 @@
 //! Draws the active host prompt dialog: its buttons, the select list and the filter field.
 
 use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 use opencode_ui::virtual_key::with_u64_key;
 use opencode_ui::widgets::{BODY, Fit, button, dialog_window, sized_modal};
 use rune::{Cx, El, TextStyle, Tx, col, el, row, spacer, text};
@@ -200,7 +200,7 @@ fn shell_card(p: &Pal, title: &str, body: Option<&str>, content: Vec<El>) -> El 
         .label(title.to_owned())
         .radius(6.0)
         .fill(p.layer1)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .modal_tx(true, |s: &mut App, tx: &mut Tx| dismiss(s, tx))
         .child(inner)
 }

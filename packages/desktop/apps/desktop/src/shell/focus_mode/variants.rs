@@ -3,9 +3,9 @@
 use opencode_ui::drum::Drum;
 use opencode_ui::focus::FocusExt;
 use opencode_ui::glass::{self, GlassTier};
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Elevate as _, Pal, SurfaceEdge as _};
 use opencode_ui::roll::{EDGE_X, HEADING_STAGGER, SLIDE, WORD_PAD};
-use opencode_ui::style::{COMPOSER_RADIUS, UI, UI_SMALL, activity_ring_sized, composer_fill};
+use opencode_ui::style::{COMPOSER_RADIUS, UI, UI_SMALL, activity_ring_sized, composer_fill, control_radius, flat};
 use rune::{El, Spring, SpringPair, Transition, Tx, Vec2, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::TimelineHost as _;
@@ -60,7 +60,7 @@ pub(super) fn render_pill(s: &App, p: &Pal, cue: &ReelCue, card_w: f32) -> El {
     let live = cue.tone == ReelTone::Active;
     let is_err = cue.tone == ReelTone::Error;
     let pad_y = PAD_Y.min(WORD_PAD);
-    let corners = [COMPOSER_RADIUS; 4];
+    let corners = [control_radius(COMPOSER_RADIUS); 4];
 
     let glyph = match cue.tone {
         ReelTone::Active => el().key("glyph-active").size(GLYPH_SZ, GLYPH_SZ).center().transition(glyph_transition(quiet)).child(activity_ring_sized(p, GLYPH_SZ)),
@@ -221,12 +221,17 @@ pub(super) fn render_pill(s: &App, p: &Pal, cue: &ReelCue, card_w: f32) -> El {
 
     shell = if glass::is_active() {
         glass::apply(shell, GlassTier::Pill)
+    } else if flat() {
+        // Flat shell: solid composer fill with a 1 pt border, no ring or drop shadows.
+        shell.fill(composer_fill(p)).surface_edge(p, p.raised)
     } else {
         shell.fill(composer_fill(p)).box_shadow(Pal::ring_out(p.bg_base)).elevate(p.raised)
     };
     if is_err {
         shell = if glass::is_active() {
             shell.outline(1.0, 0.0, p.danger_border)
+        } else if flat() {
+            shell.surface_edge_color(p.danger_border, p.raised)
         } else {
             shell.box_shadow(Pal::ring_out(p.danger_border))
         };

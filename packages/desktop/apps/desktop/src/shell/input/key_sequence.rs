@@ -15,7 +15,7 @@ use opencode_i18n::t;
 use opencode_kernel::OverlayKind;
 use opencode_ui::keycap::{self, Size as KeycapSize, Tone as KeycapTone};
 use opencode_ui::keymap::sequence;
-use opencode_ui::palette::{Elevate, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge};
 use rune::{
     BufferedKey, Chord, ChordEffect, ChordEvent, ChordKey, ChordMachine, ChordMod, El, Key,
     KeyContext, KeyEvent, KeyPlatform, Modifier, Mods, PendingScope, StrokeRef, TextStyle, Tx, col,
@@ -717,11 +717,11 @@ fn hint_card(p: &Pal, header: El, rows: El) -> El {
         .padding(12.0)
         .gap(8.0)
         // `rounded-xl` is 10px in Desktop's theme (measured on the card: border-radius 10px).
-        .radius(10.0);
+        .radius(opencode_ui::style::control_radius(10.0));
     let card = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Popover)
     } else {
-        base.fill(p.bg_base).elevate(p.floating)
+        base.fill(p.bg_base).surface_edge(p, p.floating)
     }
     .child(header)
     .child(rows);

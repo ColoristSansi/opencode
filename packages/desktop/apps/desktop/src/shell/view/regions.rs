@@ -59,7 +59,8 @@ pub(super) fn server_cover_frame(
     sb: safe_area::ShellBleed,
     area: safe_area::Insets,
 ) -> El {
-    let bot_r = if sb.narrow_bleed_x { 0.0 } else { 10.0 };
+    let top_r = opencode_ui::style::container_radius(10.0);
+    let bot_r = if sb.narrow_bleed_x { 0.0 } else { top_r };
     let body = col()
         .key("plugin-server-cover-clip")
         .w_full()
@@ -68,7 +69,7 @@ pub(super) fn server_cover_frame(
         .pl(area.inset_l)
         .pr(area.inset_r)
         .pb(sb.panel_pb)
-        .clip_corners([10.0, 10.0, bot_r, bot_r])
+        .clip_corners([top_r, top_r, bot_r, bot_r])
         .child(cover.w_full().grow(1.0).min_h(0.0));
     let card = col()
         .key("plugin-server-cover-card")
@@ -78,9 +79,9 @@ pub(super) fn server_cover_frame(
         .fill(p.bg_base)
         .elevate(p.raised);
     let card = if sb.narrow_bleed_x {
-        card.corners([10.0, 10.0, 0.0, 0.0])
+        card.corners([top_r, top_r, 0.0, 0.0])
     } else {
-        card.radius(10.0)
+        card.radius(top_r)
     };
     col()
         .key("plugin-server-cover-wrap")

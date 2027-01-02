@@ -376,7 +376,7 @@ pub(super) fn viewer_scrim_and_picture(
         .key("image-viewer-picture")
         .w_full()
         .h_full()
-        .radius(kit.radius.md * store.zoom.view().scale)
+        .radius(opencode_ui::style::control_radius(kit.radius.md * store.zoom.view().scale))
         .matched(v.id.clone())
         .token_motion(flight)
         .pixels_fit(shown.pixels(), SurfaceFit::Fill)

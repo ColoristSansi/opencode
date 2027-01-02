@@ -30,6 +30,8 @@ pub const CODE_LINE: TextStyle = TextStyle::new(13.0, 440.0).mono().lh(16.0).tra
 pub(super) const SIZE: f32 = 22.0;
 const GLYPH: f32 = 14.0;
 pub(super) const RX: f32 = 6.5;
+/// The tile's corner radius this frame: 6 pt controls under the flat shell, [`RX`] otherwise.
+pub(super) fn tile_radius() -> f32 { opencode_ui::style::control_radius(RX) }
 
 /// Which standalone event row a tile leads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -228,13 +230,13 @@ fn face(
     let mut t = el().key("tile").size(SIZE, SIZE).center();
     match (opts.frame, cutout) {
         (TileFrame::Whisper, None) => {
-            t = t.radius(RX).fill(tint_ink(p));
+            t = t.radius(tile_radius()).fill(tint_ink(p));
             if p.forced {
                 t = t.border(1.0, p.border);
             }
         }
         (TileFrame::Border, None) => {
-            t = t.radius(RX).border(1.0, if p.forced { p.border } else { ring_ink(p) });
+            t = t.radius(tile_radius()).border(1.0, if p.forced { p.border } else { ring_ink(p) });
         }
         (TileFrame::Whisper, Some(cut)) => {
             t = t.child(
@@ -272,7 +274,7 @@ fn face(
         }
     }
     if state == TileState::Running && opts.running == TileRunning::SheenSweep {
-        t = t.clip_rounded(RX).child(motion::sheen_layer(p, opts));
+        t = t.clip_rounded(tile_radius()).child(motion::sheen_layer(p, opts));
     }
     if state == TileState::Running && opts.running == TileRunning::BorderBreath {
         t = t.child(motion::breath_layer(p, opts));

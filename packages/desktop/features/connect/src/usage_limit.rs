@@ -126,7 +126,7 @@ fn build_card(p: &Pal, workspace: bool, copy: CopyStatus, primary: El, close_btn
         .key("chatgpt-usage-limit")
         .role("dialog")
         .label_static(t!("provider.connect.chatgptUsageLimit.title"))
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.layer1)
         .items_center()
         .px(32.0)

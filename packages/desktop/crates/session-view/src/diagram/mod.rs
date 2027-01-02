@@ -482,7 +482,7 @@ mod split_bridge {
 
     use super::{KeyAction, cancel_close_wake, key_inner};
     use crate::TimelineHost;
-    use crate::palette::{Elevate, Pal, kit};
+    use crate::palette::{Pal, SurfaceEdge as _, kit};
 
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
     pub enum LightboxLoadState {
@@ -583,8 +583,8 @@ mod split_bridge {
     fn loading_card(p: &Pal) -> El {
         row()
             .key("media-lightbox-loading")
-            .px(16.0).py(12.0).gap(10.0).center_y().radius(10.0)
-            .fill(p.layer1).border(0.5, p.border_muted).elevate(p.overlay)
+            .px(16.0).py(12.0).gap(10.0).center_y().radius(opencode_ui::style::control_radius(10.0))
+            .fill(p.layer1).border(0.5, p.border_muted).surface_edge(p, p.overlay)
             .child(activity_ring_sized(p, 14.0))
             .child(text(t!("common.loading")).font(BODY).color(p.muted))
     }
@@ -633,8 +633,8 @@ mod split_bridge {
             .key("media-lightbox-close");
         col()
             .key("media-lightbox-failed")
-            .w_full().max_w(360.0).padding(18.0).gap(10.0).radius(10.0)
-            .fill(p.layer1).border(0.5, p.border_muted).elevate(p.overlay)
+            .w_full().max_w(360.0).padding(18.0).gap(10.0).radius(opencode_ui::style::control_radius(10.0))
+            .fill(p.layer1).border(0.5, p.border_muted).surface_edge(p, p.overlay)
             .child(text(title).font(BODY_MED).color(p.text).wrap().w_full())
             .child(text(detail).font(BODY).color(p.muted).wrap().w_full())
             .child(row().gap(8.0).pt(4.0).child(primary).child(close))

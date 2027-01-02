@@ -10,7 +10,7 @@ use opencode_kit::path;
 use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 use rune::{Color, Cx, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::{Button, ButtonVariant};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 
 use super::delete::{Event, Phase, Scope};
 use super::messages;
@@ -195,7 +195,7 @@ fn dialog_inner(s: &dyn SettingsHost, p: &Pal, hooks: &DialogHooks<'_>) -> Vec<E
     };
     let inner = col()
         .w_full()
-        .clip_rounded(12.0)
+        .clip_rounded(opencode_ui::style::control_radius(12.0))
         .child(
             row()
                 .key("worktree-delete-header")
@@ -211,9 +211,9 @@ fn dialog_inner(s: &dyn SettingsHost, p: &Pal, hooks: &DialogHooks<'_>) -> Vec<E
             .key("worktree-delete-card")
             .role("dialog")
             .label(title)
-            .radius(12.0)
+            .radius(opencode_ui::style::control_radius(12.0))
             .fill(p.layer1)
-            .elevate(p.overlay),
+            .surface_edge(p, p.overlay),
         attempt,
     )
     .child(inner);

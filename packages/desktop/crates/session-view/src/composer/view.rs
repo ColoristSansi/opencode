@@ -56,7 +56,9 @@ fn apply_card_surface_in(
     if opencode_ui::glass::is_active() {
         return opencode_ui::glass::apply(box_el, opencode_ui::glass::GlassTier::Composer).clip_soft(0.0);
     }
-    let underlay = if border_underlay {
+    let underlay = if opencode_ui::style::flat() {
+        box_el.border(1.0, p.border)
+    } else if border_underlay {
         box_el.box_shadow(Pal::ring_out(p.bg_base))
     } else {
         box_el
@@ -139,7 +141,7 @@ fn composer_box_shell(p: &Pal, spec: ComposerBoxSpec<'_>) -> El {
             spec.min_editor_h + 44.0
         })
         // `rounded-xl` (`editor.tsx:254`): the app's `--radius-xl` is 0.625rem (`theme.css:50`).
-        .corners([RADIUS; 4]);
+        .corners([opencode_ui::style::control_radius(RADIUS); 4]);
     let box_el = apply_card_surface_in(
         p,
         box_el,
@@ -251,7 +253,7 @@ fn prompt_pad_frame(
             .max_w(320.0)
             .px(4.0)
             .radius(4.0)
-            .fill(if opencode_ui::glass::is_active() { composer_fill(p) } else { composer_fill(p).alpha(0.92) })
+            .fill(if opencode_ui::style::flat() || opencode_ui::glass::is_active() { composer_fill(p) } else { composer_fill(p).alpha(0.92) })
             .child(
                 rune::text(gt)
                     .font(TextStyle::new(12.0, 440.0).lh(18.0))
@@ -407,7 +409,7 @@ pub fn request_dock<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
         .label_static(opencode_i18n::t!("ui.promptInput.label"))
         .w_full()
         .max_w(crate::style::dock_w())
-        .corners([RADIUS; 4]);
+        .corners([opencode_ui::style::control_radius(RADIUS); 4]);
     Some(
         apply_card_surface_in(
             p,

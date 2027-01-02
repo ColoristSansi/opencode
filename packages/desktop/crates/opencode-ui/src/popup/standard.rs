@@ -111,14 +111,18 @@ fn surface<S: 'static>(p: &Pal, key: &str, menu: &Menu, hair: f32) -> El {
 
 #[inline(never)]
 fn surface_shell(p: &Pal, key: &str, menu: &Menu, hair: f32) -> El {
+    let radius = crate::style::control_radius(RADIUS);
     let base = col()
         .key(key)
         .role("menu")
         .label(menu.label.as_str())
         .padding(PAD + hair)
-        .radius(RADIUS);
+        .radius(radius);
     let shell = if crate::glass::is_active() {
         crate::glass::apply(base, crate::glass::GlassTier::Menu)
+    } else if crate::style::flat() {
+        // Flat shell: solid raised surface with a 1 pt border, square corners, no drop shadows.
+        base.fill(p.standard.surface).border(1.0, p.border)
     } else {
         let shadow = |y, blur, spread, light, dark| Shadow {
             y,
@@ -130,7 +134,7 @@ fn surface_shell(p: &Pal, key: &str, menu: &Menu, hair: f32) -> El {
         base.border(hair, p.border_muted)
             // Desktop clips its background to the padding box. The translucent stroke sees
             // the surface under the menu, not another layer of the menu's own opaque fill.
-            .child(el().pin(Some(hair), Some(hair), Some(hair), Some(hair)).radius(RADIUS - hair).fill(p.standard.surface))
+            .child(el().pin(Some(hair), Some(hair), Some(hair), Some(hair)).radius((radius - hair).max(0.0)).fill(p.standard.surface))
             // `shadow-md`.
             .box_shadow(shadow(6.0, 12.0, -2.0, 0.075, 0.1))
             .box_shadow(shadow(4.0, 8.0, -2.0, 0.075, 0.15))
@@ -160,7 +164,7 @@ fn item(p: &Pal, key: &str, title: &str, keycaps: &[String], enabled: bool, lit:
         .px(ROW_X)
         .gap(GAP)
         .center_y()
-        .radius(ROW_RADIUS)
+        .radius(crate::style::control_radius(ROW_RADIUS))
         .fill(if lit && enabled { p.standard.hover } else { rune::Color::TRANSPARENT })
         .child(text(title).key("label").font(LABEL).color(if enabled { p.standard.text } else { p.standard.weak }).grow(1.0))
         .children((!keycaps.is_empty()).then(|| crate::keycap::chord(p, keycaps, crate::keycap::Size::Md, tone).key("shortcut")));

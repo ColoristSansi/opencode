@@ -288,7 +288,7 @@ pub fn catalog(p: &Pal, key: &str, rows: Vec<El>) -> El {
 #[inline(never)]
 pub fn catalog_with(p: &Pal, key: &str, rows: Vec<El>, rules: bool) -> El {
     let n = rows.len();
-    let mut list = col().key(key).w_full().px(16.0).radius(8.0).fill(p.layer1).box_shadow(Pal::ring_in(p.border_muted));
+    let mut list = col().key(key).w_full().px(16.0).radius(opencode_ui::style::control_radius(8.0)).fill(p.layer1).box_shadow(Pal::ring_in(p.border_muted));
     for (at, r) in rows.into_iter().enumerate() {
         list = list.child(r);
         if rules && at + 1 < n {
@@ -504,7 +504,8 @@ fn filter_input_face(p: &Pal, key: &str, placeholder: &str, edit: &TextEdit) -> 
 pub(crate) fn filter_box(p: &Pal, key: &str, focused: bool, typed: bool, input: El, clear: Option<El>, trailing: Option<El>) -> El {
     let (pr, gap) = if trailing.is_some() { (6.0, 6.0) } else { (8.0, 8.0) };
     let mut box_el = row().key(key).w_full().h(36.0).pr(pr).gap(gap).center_y().radius(6.0)
-        .fill(if focused || typed { p.layer2 } else { p.search_bg }).hover(p.layer2)
+        // Flat shell: the input's 60% fill turns opaque.
+        .fill(if focused || typed || opencode_ui::style::flat() { p.layer2 } else { p.search_bg }).hover(p.layer2)
         .child(el().pl(16.0).child(icon(&ic::MAGNIFYING_GLASS, 16.0).color(p.icon_muted)))
         .child(input).children(clear).children(trailing);
     if focused {

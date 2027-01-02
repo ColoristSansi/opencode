@@ -230,6 +230,52 @@ pub(super) fn header_slots_hash(s: &App) -> u64 {
     with_header_plugins(s, |e| e.header_slots_hash)
 }
 
+/// Whether the flat shell's session context usage control (ring, tokens, cost) lives at the end
+/// of the session composer's tool row instead of the main column's header row.
+pub(crate) fn context_in_composer(s: &App, scope: &str) -> bool {
+    scope.is_empty()
+        && crate::view::chrome().flat
+        && !s.settings_open()
+        && s.active_session_id().is_some()
+        && matches!(*rune::Tracked::untracked(&s.route), crate::Route::Session { .. })
+}
+
+/// The native context usage trigger for the composer tool row (`compact`: ring only).
+pub(crate) fn composer_context_usage(s: &App, p: &Pal, scope: &str, compact: bool) -> Option<El> {
+    if !context_in_composer(s, scope) {
+        return None;
+    }
+    let sid = s.active_session_id()?;
+    let info = s.session_untracked(sid)?;
+    let t = rune::Tracked::untracked(&s.transcripts).get(sid);
+    context_button(s, p, info, t, compact, scope, None)
+}
+
+/// Hash of everything the composer's context usage trigger shows, so the composer toolbar's
+/// cached trailing region rebuilds on usage, cost, popover, plugin-scope and session changes.
+pub(crate) fn composer_context_stamp(s: &App, scope: &str) -> u64 {
+    if !context_in_composer(s, scope) {
+        return 0;
+    }
+    let Some(sid) = s.active_session_id() else { return 0 };
+    let t = rune::Tracked::untracked(&s.transcripts).get(sid);
+    let snap = context_snapshot(s, sid, t);
+    let popover_open = rune::Tracked::untracked(&s.plugins).overlay.popover_open("context", "usage");
+    let panel_open = s.side_tab_visible("context:main");
+    let mut h = std::hash::DefaultHasher::new();
+    (
+        sid,
+        snap.stamp,
+        popover_open,
+        panel_open,
+        context_in_composer(s, scope),
+        crate::plugin_host::scope_epoch(crate::plugin_host::SurfaceScope::Header),
+        rune::Tracked::untracked(&s.plugins).half("context").map(|half| half.epoch.get()),
+    )
+        .hash(&mut h);
+    h.finish().max(1)
+}
+
 /// Builds all `session.header` action triggers for `info`, interleaving native `context` (order
 /// 10) and `details` (order 20) triggers with any third-party or overridden `session.header`
 /// plugin slots in exact declared `order`.
@@ -242,7 +288,7 @@ pub(super) fn header_actions(
     scope: &str,
     precomputed: Option<ContextSnapshot>,
 ) -> Vec<El> {
-    let ctx_el = native_enabled(s, "context")
+    let ctx_el = (!context_in_composer(s, scope) && native_enabled(s, "context"))
         .then(|| context_button(s, p, info, t, compact, scope, precomputed))
         .flatten();
     let det_el = native_enabled(s, "details")

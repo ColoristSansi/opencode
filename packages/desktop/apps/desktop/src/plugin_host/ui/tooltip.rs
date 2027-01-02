@@ -17,7 +17,7 @@ use opencode_ui::virtual_key::with_prefixed_key;
 use rune::{Align, El, Side, Spring, Tracked, Transition, Tx, col, el};
 use rune_psychoscript::NodeArgs;
 use rustc_hash::{FxHashMap, FxHashSet};
-use session_view::palette::Elevate as _;
+use session_view::palette::SurfaceEdge as _;
 
 use crate::App;
 use crate::palette::Pal;
@@ -666,7 +666,7 @@ fn build_card(p: &Pal, tip: PendingTooltip) -> El {
         .py(py + 2.0)
         .radius(6.0)
         .fill(p.layer1)
-        .elevate(p.floating)
+        .surface_edge(p, p.floating)
         .transition(Transition::none())
         .motion(Spring::NONE)
         .instant_changes()

@@ -408,7 +408,7 @@ pub(super) fn gallery<S: TimelineHost>(s: &S, p: &Pal, args: GalleryArgs<'_>) ->
                 .key(format!("img-{i}{suffix}"))
                 .label(f.name.clone())
                 .size(160.0, 120.0)
-                .radius(bento::RADIUS)
+                .radius(opencode_ui::style::control_radius(bento::RADIUS))
                 .fill(p.layer2)
                 .child(tile_ring("border", p.border));
             let tile = match failed {

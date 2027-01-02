@@ -4,6 +4,8 @@
 //! `Automations`, `New session` and the bottom selection bar), rubber-bands past the list ends,
 //! and glides smoothly on `GLIDE` into its final landing slot before handing off to the in-list row.
 
+use opencode_ui::palette::SurfaceEdge as _;
+
 use super::*;
 use crate::tabs::sections::drag::{DragState, Settling};
 use crate::tabs::sections::model::Item;
@@ -254,7 +256,7 @@ fn section_card(
         block = block.child(super::rows_column(super::REACH, grouped.then_some(p.border_muted)).key("rows").children(rows));
     }
     if lifted {
-        block = block.elevate(p.floating);
+        block = block.surface_edge(p, p.floating);
     }
     Some(block)
 }

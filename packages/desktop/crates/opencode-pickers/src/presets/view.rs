@@ -6,7 +6,7 @@ mod rows;
 mod sections;
 
 use opencode_kit::model::{Model, ModelRef, effort_label};
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::popover as pop;
 use opencode_ui::style::UI;
 use rune::{Align, Color, El, KeyPlatform, Spring, TextStyle, Transition, Tx, col, el, icon, row, text};
@@ -413,7 +413,7 @@ fn layer_inner(
             .w_full()
             .shrink()
             .min_h(0.0)
-            .clip_rounded(8.0)
+            .clip_rounded(opencode_ui::style::control_radius(8.0))
             .child(search_bar)
             .child(list_body)
             .children(tune)
@@ -425,11 +425,11 @@ fn layer_inner(
         .role("dialog")
         .label_static(opencode_i18n::t!("model.presets.label"))
         .w(menu_w)
-        .radius(8.0);
+        .radius(opencode_ui::style::control_radius(8.0));
     let shell = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply_menu(shell)
     } else {
-        shell.fill(p.layer1).elevate(p.floating)
+        shell.fill(p.layer1).surface_edge(p, p.floating)
     };
     let surface = ops
         .wire_surface(

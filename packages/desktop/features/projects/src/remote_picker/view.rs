@@ -16,7 +16,7 @@ use opencode_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Align, Color, Cx, Direction, El, EscapeBand, GrowthSpec, Side, TextStyle, Tx, col, icon, row, text};
 use rune_kit::{Button, ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 use opencode_ui::style::{UI, UI_MED};
 
 use super::{BrowsingTree, Dir, Node, Open, Suggest, Tree};
@@ -176,7 +176,7 @@ fn view_inner(host: &dyn ProjectsHost, p: &Pal, ops: &dyn RemotePickerOps) -> Ve
         body = body.child(chips);
         if let Suggest::MoreProjects { active } = o.suggest {
             let menu = col().key("directory-picker-more-menu").role("menu").label_static(t!("dialog.directory.moreProjects"));
-            let mut menu = menu.padding(MENU.inset).radius(MENU.radius()).fill(p.layer1).elevate(p.floating);
+            let mut menu = menu.padding(MENU.inset).radius(MENU.radius()).fill(p.layer1).surface_edge(p, p.floating);
             let mut key_buf = [0u8; 32];
             for (i, project) in o.recent.iter().skip(3).enumerate() {
                 let dir = project.directory.clone();
@@ -187,7 +187,7 @@ fn view_inner(host: &dyn ProjectsHost, p: &Pal, ops: &dyn RemotePickerOps) -> Ve
                     .label(project.name.clone())
                     .help(dir.clone())
                     .focusable(true);
-                let item = item.w_full().h(MENU.row_h).px(8.0).center_y().radius(MENU.row_radius).fill(if lit { p.row_active } else { Color::TRANSPARENT });
+                let item = item.w_full().h(MENU.row_h).px(8.0).center_y().radius(opencode_ui::style::control_radius(MENU.row_radius)).fill(if lit { p.row_active } else { Color::TRANSPARENT });
                 let item = ops.wire_nav_el(item.hover(p.row_active).press(p.pressed).focus_inset(p), dir);
                 menu = menu.child(item.child(text(project.name.clone()).font(UI).color(p.text).truncate()));
             }
@@ -221,14 +221,14 @@ fn view_inner(host: &dyn ProjectsHost, p: &Pal, ops: &dyn RemotePickerOps) -> Ve
     // 12 pt corners, as tall as its content up to the large height.
     let card = col()
         .w_full()
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.bg_base)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         // The clip on a child: on the card it would clip the card's own shadow too.
         .child(
             col()
                 .w_full()
-                .clip_rounded(12.0)
+                .clip_rounded(opencode_ui::style::control_radius(12.0))
                 .child(header)
                 // `divider-v2`: a 1 point rule drawn at half its height (`scaleY(0.5)`).
                 .child(rune::hairline(p.q.border_strong).w_full())
@@ -260,7 +260,7 @@ fn suggestions_shell<H: ProjectsHost + 'static>(p: &Pal) -> El {
         .min_w(160.0)
         .padding(MENU.inset)
         .radius(MENU.radius());
-    shell.fill(p.layer1).elevate(p.floating).on_press(|_: &mut H| {})
+    shell.fill(p.layer1).surface_edge(p, p.floating).on_press(|_: &mut H| {})
 }
 
 fn suggestion_row_shell(p: &Pal, i: usize, item: &str, home: &str, lit: bool) -> El {
@@ -276,7 +276,7 @@ fn suggestion_row_shell(p: &Pal, i: usize, item: &str, home: &str, lit: bool) ->
         .w_full()
         .px(8.0)
         .py(6.0)
-        .radius(MENU.row_radius);
+        .radius(opencode_ui::style::control_radius(MENU.row_radius));
     shell.fill(if lit { p.row_active } else { Color::TRANSPARENT }).hover(p.row_active).focus_inset(p).child(label)
 }
 

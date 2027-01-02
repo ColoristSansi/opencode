@@ -67,7 +67,7 @@ fn search_clear_button(p: &Pal) -> El {
         .role("button")
         .label_static(opencode_i18n::t!("common.clear"))
         .size(16.0, 16.0)
-        .radius(4.0)
+        .radius(crate::style::control_radius(4.0))
         .center()
         .focus_inset(p)
         .hover_group()

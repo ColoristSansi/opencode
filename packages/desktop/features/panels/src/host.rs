@@ -18,6 +18,8 @@ pub struct PanelChrome {
     /// Extra leading inset reserved in the top-level side tab strip (for traffic lights and
     /// collapsed sidebar toggle when the main timeline is hidden in vertical-tab layout).
     pub lead_inset: f32,
+    /// Native caption-button width reserved at the right end of the flat shell's top column row.
+    pub caption_w: f32,
     /// Fingerprint of the full window chrome for `rune::region_with` invalidation.
     pub stamp: u64,
 }
@@ -90,7 +92,7 @@ pub trait PanelsHost: opencode_kernel::AppEnv {
     }
     /// Window chrome metrics for positioning and caching the side region.
     fn panel_chrome(&self) -> PanelChrome {
-        PanelChrome { top: 8.0, foot: 0.0, lead_inset: 0.0, stamp: 0 }
+        PanelChrome { top: 8.0, foot: 0.0, lead_inset: 0.0, caption_w: 0.0, stamp: 0 }
     }
     /// Whether the main session timeline is hidden so the side panel spans the full row width.
     fn timeline_hidden(&self) -> bool {

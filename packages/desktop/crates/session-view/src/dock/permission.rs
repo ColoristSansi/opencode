@@ -361,13 +361,15 @@ fn permission_card_frame(
         .w_full()
         .padding(12.0)
         .gap(10.0)
-        .radius(crate::composer::RADIUS)
+        .radius(opencode_ui::style::control_radius(crate::composer::RADIUS))
         .transition(fade)
         .children(header)
         .children(details)
         .child(footer);
     if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(card, opencode_ui::glass::GlassTier::Popover)
+    } else if opencode_ui::style::flat() {
+        card.fill(crate::composer::composer_fill(p)).border(1.0, p.border)
     } else {
         card.fill(crate::composer::composer_fill(p))
             .box_shadow(Pal::ring_out(p.bg_base))

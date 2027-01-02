@@ -44,7 +44,7 @@ const RATES: [(f32, &str, &str); 8] = [
 fn button(p: &Pal, caption: &'static str, selected: bool) -> El {
     let title = opencode_i18n::t!("rune.video.speed");
     el().role("button").label([title, ": ", caption].concat()).focusable(true)
-        .focus_ring(1.0, -2.0, p.v2.border_focus).radius(8.0).center().h(36.0)
+        .focus_ring(1.0, -2.0, p.v2.border_focus).radius(crate::style::control_radius(8.0)).center().h(36.0)
         .fill(if selected { p.row_active } else { Color::TRANSPARENT })
         .hover(p.hover).press(p.pressed)
         .child(text_static(caption).font(TextStyle::new(12.0, 560.0).lh(16.0)).color(if selected { p.accent } else { p.text }))

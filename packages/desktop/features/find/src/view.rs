@@ -3,7 +3,7 @@
 use opencode_ui::find_bar::{COUNT_FONT, chrome_with_count, close_button_shell, input_base, step_button_shell};
 use opencode_ui::focus::FocusExt;
 use opencode_ui::keymap::Bind;
-use opencode_ui::palette::{Elevate as _, kit};
+use opencode_ui::palette::{SurfaceEdge as _, kit};
 use opencode_ui::virtual_key::with_u64_key;
 use rune::{
     Align, Color, Direction, El, MenuItem, PointerEvent, Shadow, Side, Span, Spring, TextStyle,
@@ -285,7 +285,7 @@ fn preview_overlay_inner(s: &dyn FindHost, p: &Pal, ops: &dyn PreviewOps) -> Opt
                 .label_static(opencode_i18n::t!("rune.find.preview.label"))
                 .w(width)
                 .items_stretch()
-                .radius(8.0)
+                .radius(opencode_ui::style::control_radius(8.0))
                 .fill(p.layer1)
                 .transition(Transition::none())
                 .motion(Spring::NONE)
@@ -298,7 +298,7 @@ fn preview_overlay_inner(s: &dyn FindHost, p: &Pal, ops: &dyn PreviewOps) -> Opt
     let surface = if kit(p).forced.is_some() {
         surface.box_shadow(Shadow { spread: 1.0, color: p.text, ..Shadow::default() })
     } else {
-        surface.elevate(p.floating)
+        surface.surface_edge(p, p.floating)
     };
 
     Some(

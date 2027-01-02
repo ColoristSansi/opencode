@@ -215,7 +215,8 @@ fn chips_unloaded<S: 'static>(p: &Pal, quotes: Vec<El>, has_files: bool) -> El {
             .pb(4.0)
             .child(placeholder_bar::<S>(p, state).key("attachments-loading"))
     });
-    col().key("attachments").w_full().clip_corners([10.0, 10.0, 0.0, 0.0]).children(strip).children(bar)
+    let top_r = opencode_ui::style::control_radius(RADIUS);
+    col().key("attachments").w_full().clip_corners([top_r, top_r, 0.0, 0.0]).children(strip).children(bar)
 }
 
 pub(super) fn chips<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {

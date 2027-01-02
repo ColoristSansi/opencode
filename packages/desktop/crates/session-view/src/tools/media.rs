@@ -502,7 +502,7 @@ fn preview_button_face(p: &Pal, url: &str) -> El {
         .h(24.0)
         .px(10.0)
         .center_y()
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .fill(p.layer3)
         .hover(p.hover)
         .press(p.pressed)

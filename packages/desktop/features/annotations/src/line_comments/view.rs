@@ -298,7 +298,7 @@ fn card_v1_shell(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineComm
         .w_full()
         .padding(12.0)
         .gap(6.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(face)
         .box_shadow(Pal::ring_out(ring))
         .focus_default(p)

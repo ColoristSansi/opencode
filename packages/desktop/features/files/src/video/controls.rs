@@ -79,20 +79,27 @@ fn loading_overlay(p: &Pal) -> El {
 #[inline(never)]
 fn fullscreen_placeholder_stage(p: &Pal, box_w: f32, box_h: f32) -> El {
     el().key("artifact-stage").grow(1.0).min_h(0.0).w_full().fill(p.layer1).center()
-        .child(el().key("artifact-video-frame").w(box_w).h(box_h).radius(4.0).fill(Color::BLACK))
+        .child(el().key("artifact-video-frame").w(box_w).h(box_h).radius(opencode_ui::style::control_radius(4.0)).fill(Color::BLACK))
 }
 
 #[inline(never)]
 fn stage_picture_face(v: &FileVideo, box_w: f32, box_h: f32, controls: Option<El>) -> El {
-    el().key("artifact-media").w(box_w).h(box_h).radius(4.0).clip_rounded(4.0).fill(Color::BLACK)
+    let radius = opencode_ui::style::control_radius(4.0);
+    el().key("artifact-media").w(box_w).h(box_h).radius(radius).clip_rounded(radius).fill(Color::BLACK)
         .video(&v.player, SurfaceFit::Fit).children(controls)
 }
 
 #[inline(never)]
 fn stage_shell(p: &Pal, box_w: f32, box_h: f32, picture: El, expand: El, loading: bool) -> El {
     // Keep outer ring and drop shadow off the clipped video element so `clip_rounded` does not clip them.
-    let frame = el().key("artifact-video-frame").w(box_w).h(box_h).radius(4.0).fill(Color::BLACK)
-        .box_shadow(Shadow { y: 12.0, blur: 32.0, spread: -12.0, color: Color::BLACK.alpha(if p.dark { 0.45 } else { 0.25 }), ..Shadow::default() })
+    let frame = el().key("artifact-video-frame").w(box_w).h(box_h).radius(opencode_ui::style::control_radius(4.0)).fill(Color::BLACK);
+    // The flat shell draws no drop shadow; the outer ring below stays as its 1 pt edge.
+    let frame = if opencode_ui::style::flat() {
+        frame
+    } else {
+        frame.box_shadow(Shadow { y: 12.0, blur: 32.0, spread: -12.0, color: Color::BLACK.alpha(if p.dark { 0.45 } else { 0.25 }), ..Shadow::default() })
+    };
+    let frame = frame
         .box_shadow(Pal::ring_out(p.border))
         .child(picture)
         .child(expand);

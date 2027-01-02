@@ -265,7 +265,7 @@ fn empty(p: &Pal, ops: &dyn ProjectsOps) -> El {
         .py(96.0)
         .gap(8.0)
         .items_center()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1)
         .box_shadow(Pal::ring_in(p.border_muted))
         .child(icon(&ic::FOLDER, 24.0).color(p.icon_muted).mb(8.0))
@@ -284,10 +284,10 @@ fn project_list(s: &dyn SettingsHost, ops: &dyn ProjectsOps, p: &Pal, key: &str,
         .key(key)
         .role("list")
         .w_full()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1)
         .box_shadow(Pal::ring_in(p.border_muted))
-        .clip_rounded(8.0);
+        .clip_rounded(opencode_ui::style::control_radius(8.0));
     for (i, x) in projects.iter().enumerate() {
         let card = card(s, ops, p, x, others, alone);
         let shell = with_prefixed_key("setting-project-", &x.directory, |k| col().key(k))
@@ -319,7 +319,7 @@ fn card(s: &dyn SettingsHost, ops: &dyn ProjectsOps, p: &Pal, x: &Project, _othe
         .px(if alone { 16.0 } else { 12.0 })
         .gap(8.0)
         .center_y()
-        .radius(if alone { 8.0 } else { 4.0 })
+        .radius(if alone { opencode_ui::style::control_radius(8.0) } else { 4.0 })
         .fill(if menu_open || renaming { p.layer2 } else { Color::TRANSPARENT })
         .hover(p.layer2);
     if renaming {
@@ -352,7 +352,7 @@ fn card(s: &dyn SettingsHost, ops: &dyn ProjectsOps, p: &Pal, x: &Project, _othe
                 .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
                 .pl(if alone { 16.0 } else { 12.0 })
                 .pr(if alone { 16.0 } else { 12.0 } + 20.0 + 8.0)
-                .radius(if alone { 8.0 } else { 4.0 })
+                .radius(if alone { opencode_ui::style::control_radius(8.0) } else { 4.0 })
                 .focus_inset(p)
                 .gap(8.0)
                 .center_y(),

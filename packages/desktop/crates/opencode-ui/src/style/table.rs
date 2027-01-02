@@ -62,7 +62,8 @@ pub(super) fn apply_table_look(md: MarkdownStyle, p: &Pal, k: &rune_kit::Kit) ->
                 (
                     if p.dark { Color::TRANSPARENT } else { p.text.alpha(0.04) },
                     p.text.alpha(if p.dark { 0.13 } else { 0.11 }),
-                    if soft { Color::TRANSPARENT } else { Color::BLACK.alpha(if p.dark { 0.34 } else { 0.06 }) },
+                    // Flat shell drops the inner drop shadow too; the inner ring stays.
+                    if soft || crate::style::flat() { Color::TRANSPARENT } else { Color::BLACK.alpha(if p.dark { 0.34 } else { 0.06 }) },
                 )
             };
             let shadows = [

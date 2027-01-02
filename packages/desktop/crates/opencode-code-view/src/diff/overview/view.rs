@@ -7,7 +7,7 @@ use std::cell::Cell;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::virtual_key::with_prefixed_key;
 use rune::{Drag, El, Phase, PointerEvent, TextStyle, Tx, col, el, memo, row, text};
 
@@ -506,7 +506,7 @@ fn build_tooltip(
             .py(4.0)
             .radius(6.0)
             .fill(p.layer1)
-            .elevate(p.floating)
+            .surface_edge(p, p.floating)
             .child(content),
     )
 }

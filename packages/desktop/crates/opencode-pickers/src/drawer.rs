@@ -192,13 +192,14 @@ fn provider_inner(s: &dyn provider_ops::ProviderOps, p: &Pal, items: &[Item], se
         );
     }
     let n = items.len();
+    let corner = opencode_ui::style::control_radius(8.0);
     let card = open.then(|| {
         items.iter().enumerate().fold(
-            col().key("card").w_full().radius(8.0).fill(if opencode_ui::glass::is_active() { p.hover } else { p.layer1 }).box_shadow(Pal::ring_in(p.border_muted)),
+            col().key("card").w_full().radius(corner).fill(if opencode_ui::glass::is_active() { p.hover } else { p.layer1 }).box_shadow(Pal::ring_in(p.border_muted)),
             |card, (i, item)| {
                 let pick = item.key.clone();
                 let starred = s.pickers().prefs.is_favorite(&item.key);
-                let corners = [if i == 0 { 8.0 } else { 0.0 }, if i == 0 { 8.0 } else { 0.0 }, if i + 1 == n { 8.0 } else { 0.0 }, if i + 1 == n { 8.0 } else { 0.0 }];
+                let corners = [if i == 0 { corner } else { 0.0 }, if i == 0 { corner } else { 0.0 }, if i + 1 == n { corner } else { 0.0 }, if i + 1 == n { corner } else { 0.0 }];
                 let opt = s.wire_pick(
                     with_prefixed_key("option-", item.key.as_str(), |k| row().key(k))
                         .role("option")

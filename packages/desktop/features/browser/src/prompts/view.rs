@@ -10,7 +10,7 @@ use browser_pane::prompts::DialogGate;
 use browser_pane::DialogKind;
 use opencode_i18n::t;
 use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Elevate;
+use opencode_ui::palette::SurfaceEdge;
 use rune::{El, KeyEvent, Tx, col, el, icon, row, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
@@ -412,9 +412,9 @@ fn modal_frame<H: BrowserSurfaceHost + 'static>(
         .w_full()
         .max_w(480.0) // dialog-size: ok (in-pane browser prompt card matching upstream #63002 prompts.tsx width: min(100%, 480px))
         .padding(16.0)
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.layer1)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .on_key(move |s: &mut H, ev: &KeyEvent, tx: &mut Tx| {
             handle_modal_key(s, tab_id, ev, tx, true)
         })

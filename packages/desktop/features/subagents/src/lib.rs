@@ -567,12 +567,16 @@ pub fn chip_with_knobs_expanded(knobs: &Knobs, p: &Pal, key: &str, label: String
         .px(10.0)
         .gap(8.0)
         .center_y()
-        .radius(knobs.get(&CAPSULE_RADIUS))
-        .fill(bg.alpha(bg.a * solid))
-        .box_shadow(thin(far))
-        .box_shadow(thin(near))
-        .box_shadow(ring)
-        .box_shadow(thin(edge));
+        .radius(opencode_ui::style::control_radius(knobs.get(&CAPSULE_RADIUS)));
+    let chip = if opencode_ui::style::flat() {
+        chip.fill(bg).border(1.0, p.border)
+    } else {
+        chip.fill(bg.alpha(bg.a * solid))
+            .box_shadow(thin(far))
+            .box_shadow(thin(near))
+            .box_shadow(ring)
+            .box_shadow(thin(edge))
+    };
     let chip = if let Some(expanded) = expanded { chip.expanded(expanded) } else { chip };
     if open { chip } else { chip.hover(p.hover).press(p.pressed) }
 }

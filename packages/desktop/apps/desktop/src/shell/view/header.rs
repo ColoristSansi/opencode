@@ -457,7 +457,8 @@ fn header_in_with_toggle(
     let anchor_top = if in_titlebar { ((super::chrome::chrome().row_h - 28.0) / 2.0).max(0.0) } else { 10.0 };
     let bar = bar
         .child(collapsed_slot(s))
-        .children(titlebar_indent.map(|indent| header_titlebar_indent(s, indent)))
+        // The flat shell's column header starts at the main column's edge: no travelling indent.
+        .children(titlebar_indent.filter(|_| !super::chrome::chrome().flat).map(|indent| header_titlebar_indent(s, indent)))
         .child(crumbs)
         .child(actions)
         .children(scope.is_empty().then(|| el().key(ANCHOR).size(0.0, 28.0).pin(None, Some(anchor_top), Some(inset_end), None)));

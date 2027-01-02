@@ -451,7 +451,7 @@ mod lazy {
     pub(super) fn group_square(c: PinColor, dark: bool) -> El {
         match loaded() {
             Some(module) => (module.group_square)(c, dark),
-            None => el().key("group-square").size(10.0, 10.0).radius(2.0).a11y_hidden(),
+            None => el().key("group-square").size(10.0, 10.0).radius(opencode_ui::style::badge_radius(2.0)).a11y_hidden(),
         }
     }
 

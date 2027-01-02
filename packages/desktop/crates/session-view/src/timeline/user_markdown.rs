@@ -439,7 +439,7 @@ fn view_scanned_inner(s: &dyn ops::UserMdOps, p: &Pal, a: ViewScannedArgs<'_>) -
     let mut highlights: Vec<(&[Range<usize>], Highlight)> = Vec::new();
     if !mention_ranges.is_empty() {
         let mention_fill = p.text.alpha(if p.dark { 0.075 } else { 0.065 });
-        let mut chip = Highlight::new().bg(mention_fill).fg(ink).pad(2.5).radius(5.0).vpad(1.0);
+        let mut chip = Highlight::new().bg(mention_fill).fg(ink).pad(2.5).radius(opencode_ui::style::badge_radius(5.0)).vpad(1.0);
         if p.forced {
             chip = chip.ring(p.border, 0.5);
         }

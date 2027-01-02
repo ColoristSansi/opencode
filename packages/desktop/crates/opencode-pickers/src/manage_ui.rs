@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 
 use opencode_ui::model_paint::Event as PaintEvent;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::popover::{self as pop, MENU};
 use opencode_ui::style::{UI, UI_MED};
 use opencode_ui::virtual_key::{format_index_key, with_prefixed_key, with_stack_key_parts};
@@ -333,10 +333,10 @@ pub(super) fn section_frame(p: &Pal, category: &str, header_el: El, rows_el: Opt
     // `provider-model-group` (`settings.css`): `bg-layer-01`, 8 pt radius, inset 0.5 pt `border-muted`.
     with_prefixed_key("manage-provider-", category, |k| col().key(k))
         .w_full()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1)
         .box_shadow(Pal::ring_in(p.border_muted))
-        .clip_rounded(8.0)
+        .clip_rounded(opencode_ui::style::control_radius(8.0))
         .child(header_el)
         .children(rows_el)
 }
@@ -344,7 +344,7 @@ pub(super) fn section_frame(p: &Pal, category: &str, header_el: El, rows_el: Opt
 #[inline(never)]
 pub(super) fn dialog_shell(p: &Pal, search_el: El, body: El, connect_btn: Option<El>) -> El {
     col()
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .key("manage-models")
         .role("dialog")
         .label_static(opencode_i18n::t!("dialog.model.manage"))
@@ -355,7 +355,7 @@ pub(super) fn dialog_shell(p: &Pal, search_el: El, body: El, connect_btn: Option
         .h(opencode_ui::dialog::DialogSize::Large.height(f32::INFINITY))
         .shrink()
         .min_h(0.0)
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.bg_base)
         .transition(Transition::none())
         .motion(rune::Spring::NONE)
@@ -366,7 +366,7 @@ pub(super) fn dialog_shell(p: &Pal, search_el: El, body: El, connect_btn: Option
                 .grow(1.0)
                 .shrink()
                 .min_h(0.0)
-                .clip_rounded(12.0)
+                .clip_rounded(opencode_ui::style::control_radius(12.0))
                 // `.search-dialog`'s `dialog-header` (`#64882`): 14 pt above, 16 at the sides, 8 below the
                 // title and its description, and Connect an integration at its end.
                 .child(

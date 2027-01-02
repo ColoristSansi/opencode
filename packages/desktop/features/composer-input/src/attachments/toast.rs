@@ -5,7 +5,7 @@
 
 use rune::{El, Spring, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::focus::FocusExt as _;
 use opencode_ui::virtual_key::with_prefixed_key;
 
@@ -94,14 +94,14 @@ fn card_shell(p: &Pal, content_shows: bool, rows: Vec<El>) -> El {
     let base = col()
         .role("status")
         .padding(12.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .transition(Transition::none())
         .motion(Spring::NONE)
         .child(content);
     if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Popover)
     } else {
-        base.fill(p.layer1).elevate(p.floating)
+        base.fill(p.layer1).surface_edge(p, p.floating)
     }
 }
 

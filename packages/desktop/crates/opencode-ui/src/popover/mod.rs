@@ -28,7 +28,7 @@ use rune_knobs::Knobs;
 use rune_theme_opencode::icons as ic;
 
 use crate::focus::FocusExt as _;
-use crate::palette::{Elevate as _, Pal};
+use crate::palette::{Pal, SurfaceEdge as _};
 use crate::style::{UI, UI_MED};
 use crate::virtual_key::{format_index_key, with_prefixed_key};
 
@@ -85,9 +85,10 @@ impl Look {
         self.pad_l
     }
 
-    /// The surface's corners: concentric with a row's highlight.
+    /// The surface's corners: concentric with a row's highlight. The flat shell draws menus as
+    /// square containers.
     pub fn radius(&self) -> f32 {
-        self.inset + self.row_radius
+        crate::style::control_radius(self.inset + self.row_radius)
     }
 
     /// Touch-aware row height: expands compact `MENU`-height (`<= 28 pt`) rows to
@@ -195,7 +196,7 @@ fn surface_shell(p: &Pal, look: Look, key: String, label: String) -> El {
     if crate::glass::is_active() {
         crate::glass::apply(base, crate::glass::popover_tier())
     } else {
-        base.fill(p.layer1).elevate(p.floating)
+        base.fill(p.layer1).surface_edge(p, p.floating)
     }
 }
 
@@ -295,7 +296,7 @@ pub fn divider(p: &Pal, key: &str) -> El {
 
 /// A small label after a row's name (Desktop's `Badge`: "Free", "Latest").
 pub fn badge(p: &Pal, label: &str) -> El {
-    with_prefixed_key("badge-", label, |k| row().key(k)).h(16.0).px(4.0).center().radius(2.0).fill(p.layer2).border(0.5, p.border)
+    with_prefixed_key("badge-", label, |k| row().key(k)).h(16.0).px(4.0).center().radius(crate::style::badge_radius(2.0)).fill(p.layer2).border(0.5, p.border)
         .child(text(label.to_owned()).font(BADGE).color(p.muted))
 }
 
@@ -416,7 +417,7 @@ fn begin_option_row(p: &Pal, look: Look, o: &mut Opt) -> El {
         .pr(look.pad_r)
         .gap(look.gap)
         .center_y()
-        .radius(look.row_radius)
+        .radius(crate::style::control_radius(look.row_radius))
         .fill(lit(p, o.active && !o.slides && !o.disabled));
     // The check icon alone leaves the pick unannounced. Plain `menuitem` action rows must not
     // carry a checked state (ARIA forbids `aria-checked` there).
@@ -654,7 +655,7 @@ fn composer_popup_row_shell(
         .key(r.key.into_owned()).role("option").label(r.label.into_owned()).focus_selected(is_active).preserve_focus_on_press(true)
         // Rows reorder as search results arrive; they land in place rather than sliding.
         .instant_changes()
-        .w_full().h(row_h).px(8.0).gap(8.0).center_y().radius(LIST.row_radius).fill(fill).clip_soft(0.0)
+        .w_full().h(row_h).px(8.0).gap(8.0).center_y().radius(crate::style::control_radius(LIST.row_radius)).fill(fill).clip_soft(0.0)
         .child(words).children(trail);
     if let Some(description) = a11y_description {
         el = el.description(description);
@@ -782,11 +783,11 @@ fn composer_popup_inner(
     let frame = match style {
         ComposerPopupStyle::ListSurface => surface_shell(p, LIST, spec.key.to_owned(), spec.label.to_owned()),
         ComposerPopupStyle::ComposerRaised => {
-            let base = col().key(spec.key).radius(10.0);
+            let base = col().key(spec.key).radius(crate::style::control_radius(10.0));
             if crate::glass::is_active() {
                 crate::glass::apply(base, crate::glass::GlassTier::Popover)
             } else {
-                base.elevate(p.raised).fill(crate::style::composer_fill(p))
+                base.fill(crate::style::composer_fill(p)).surface_edge(p, p.raised)
             }
         }
     };

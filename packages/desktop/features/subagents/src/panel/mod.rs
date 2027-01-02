@@ -9,7 +9,7 @@ use rune::{El, KeyEvent, PointerEvent, Transition, Tx, col, el, row, text};
 use rune_knobs::Knobs;
 use rustc_hash::FxHashMap;
 use session_view::focus::FocusExt;
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 use session_view::popover::ViewportWindow;
 use session_view::style::UI;
 use session_view::virtual_key::{with_prefixed_key, with_u64_key};
@@ -402,7 +402,7 @@ fn build_subagent_row<H: SubagentsHost + 'static>(host: &H, p: &Pal, id: &str, i
 fn build_subagent_row_shell(p: &Pal, it: &Running, nesting: &nest::NestRow, name: String, model: Option<&SubagentModel>, leading: El, end_el: El) -> El {
     let label = if name.is_empty() { it.label.clone() } else { format!("{name} {}", it.label) };
     let mut r = with_prefixed_key("sub-", &it.session, |k| row().key(k))
-        .role("menuitem").label(label).w_full().h(panel_row()).pl(nest::indent(nesting.depth)).pr(nest::ROW_PAD).gap(6.0).center_y().radius(ROW_RADIUS)
+        .role("menuitem").label(label).w_full().h(panel_row()).pl(nest::indent(nesting.depth)).pr(nest::ROW_PAD).gap(6.0).center_y().radius(session_view::style::control_radius(ROW_RADIUS))
         .focus_default(p).hover(p.row_active).hover_group_focus().children(nest::guides(p, nesting)).child(leading)
         .children((!name.is_empty()).then(|| {
             let badge = session_view::popover::badge(p, &name).key("agent");
@@ -427,8 +427,8 @@ fn build_subagent_row_shell(p: &Pal, it: &Running, nesting: &nest::NestRow, name
 fn build_panel_frame(knobs: &Knobs, p: &Pal, id: &str, width: f32, label: String, rows: El) -> El {
     let frame = with_prefixed_key("activity-panel-", id, |k| col().key(k)).role("menu").label(label);
     with_prefixed_key("activity-chip-", id, |anchor| frame.above(anchor, 8.0))
-        .w(width).radius(PANEL_RADIUS)
-        .fill(p.layer1).elevate(p.floating).clip_soft(0.0)
+        .w(width).radius(session_view::style::control_radius(PANEL_RADIUS))
+        .fill(p.layer1).surface_edge(p, p.floating).clip_soft(0.0)
         .transition(session_view::popover::motion::transition(knobs, rune::Side::Top, rune::Align::Start))
         .child(rows)
 }

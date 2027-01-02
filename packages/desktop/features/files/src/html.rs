@@ -707,7 +707,8 @@ fn wrap_html_view(
         .min_h(0.0)
         .fill(p.bg_base);
     let view = if has_pose {
-        view.corners([0.0, 0.0, 10.0, 10.0]).clip_soft(0.0)
+        let r = opencode_ui::style::container_radius(10.0);
+        view.corners([0.0, 0.0, r, r]).clip_soft(0.0)
     } else {
         view
     };

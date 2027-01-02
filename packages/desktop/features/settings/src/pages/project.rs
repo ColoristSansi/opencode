@@ -21,7 +21,7 @@ use opencode_ui::popup::PopupHost;
 use rune::{Color, Cursor, Drag, El, Icon, Phase, Shadow, Span, TextEdit, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 
 #[cfg(not(target_arch = "wasm32"))]
 use super::select;
@@ -246,7 +246,7 @@ pub fn folder_missing(p: &Pal, dir: &str) -> El {
         .child(text(t!("project.settings.folderMissing.description")).font(COPY).color(p.muted).wrap());
     row()
         .key("project-settings-folder-missing").role("status")
-        .w_full().px(16.0).py(12.0).gap(8.0).items_start().radius(8.0)
+        .w_full().px(16.0).py(12.0).gap(8.0).items_start().radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1).box_shadow(Pal::ring_in(p.border_muted))
         .child(icon(&ic::WARNING, 16.0).color(p.warning))
         .child(copy)
@@ -477,7 +477,7 @@ fn startup_hint(p: &Pal, pad_sz: f32, sentence: &'static str) -> El {
 #[inline(never)]
 fn startup_frame(p: &Pal, input: El, grip: El, failed_el: Option<El>) -> El {
     let field = col().key("settings-project-startup-field").w_full().pt(8.0).pl(8.0).pr(10.0).pb(10.0).radius(6.0)
-        .fill(p.bg_base).elevate(input_lift_op(p)).child(input).child(grip);
+        .fill(p.bg_base).surface_edge(p, input_lift_op(p)).child(input).child(grip);
     let field = if failed_el.is_some() { field.box_shadow(Pal::ring_out(p.danger)) } else { field };
     // `workspaces/project.tsx:189-192,262-265` + `project.css:373-389` + `tokens/theme.css:143`:
     // `13px / 20px` muted copy containing an inline `12px` mono `<code>` span (`padding-inline: 4px`,

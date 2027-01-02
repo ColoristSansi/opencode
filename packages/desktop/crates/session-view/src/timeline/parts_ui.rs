@@ -32,7 +32,7 @@ pub(super) fn user_bubble_shell(
         .key("bubble")
         .px(12.0)
         .pt(8.0)
-        .corners([10.0, top, end, 10.0])
+        .corners([opencode_ui::style::control_radius(10.0), top, end, opencode_ui::style::control_radius(10.0)])
         .fill(fill)
         .hover_group_focus();
         // The bubble stays in the timeline's direction, so its tightened corners always face the
@@ -45,7 +45,7 @@ pub(super) fn user_bubble_shell(
                 .absolute(0.0, 0.0)
                 .w_full()
                 .h_full()
-                .corners([10.0, top, end, 10.0])
+                .corners([opencode_ui::style::control_radius(10.0), top, end, opencode_ui::style::control_radius(10.0)])
                 .fill(lift.alpha(0.1))
                 .opacity(glow)
                 .opacity_motion(INSTANT),

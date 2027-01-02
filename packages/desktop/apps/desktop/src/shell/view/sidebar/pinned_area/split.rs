@@ -52,7 +52,7 @@ pub(super) fn group_square(c: PinColor, dark: bool) -> El {
     let (bg, border, _) = group_colors(c, dark);
     el().key("group-square")
         .size(10.0, 10.0)
-        .radius(2.0)
+        .radius(opencode_ui::style::badge_radius(2.0))
         .fill(bg)
         .box_shadow(Pal::ring_in(border))
         .a11y_hidden()
@@ -637,7 +637,7 @@ fn horizontal_group(s: &App, p: &Pal, g: &PinGroup, nav_order: &[&str], show_hin
     // No gap between the group's square and its sessions (`pinned-area.tsx:390`, opencode#66343).
     let mut r = with_prefixed_key("pin-group-h-", &g.id, |k| row().key(k))
         .center_y()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .box_shadow(Pal::ring_in(outline))
         .child(trigger);
     for ses in pins::visible_in_group(s, g) {

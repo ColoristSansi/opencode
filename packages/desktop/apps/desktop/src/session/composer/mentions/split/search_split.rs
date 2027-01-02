@@ -28,7 +28,7 @@ use rune_kit::ButtonVariant;
 use super::lazy::{SURFACE_NAME, close_suggest, dismiss_pending, ensure_waker, schedule_poll_now};
 use super::super::composer_visible;
 use super::{MENTIONS_SPLIT, MentionsSplit};
-use crate::palette::{Elevate as _, Pal, kit};
+use crate::palette::{Pal, SurfaceEdge as _, kit};
 use crate::suggestions::SUGGEST;
 use crate::surfaces::split::{
     ActionOrigin, LoadPhase, WakeGate, arm_deadline, reload_browser_page, skeleton_bar,
@@ -704,7 +704,7 @@ pub(super) fn render_slot_overlay<T>(
         .placeholder(|| skeleton(p)).failed(|err| failed(p, err, kind, on_retry)).ready(|_| skeleton(p))
         .finish().w_full();
     let frame = col()
-        .elevate(p.raised).key(frame_key).radius(10.0).fill(opencode_ui::style::composer_fill(p))
+        .surface_edge(p, p.raised).key(frame_key).radius(opencode_ui::style::control_radius(10.0)).fill(opencode_ui::style::composer_fill(p))
         .role("listbox").label(title).above("composer", 8.0)
         .w(if width > 0.0 { width } else { 280.0 }).clip_soft(0.0).transition(Transition::none())
         .preserve_focus_on_press(true).on_press(|_: &mut App| {}).child(body);

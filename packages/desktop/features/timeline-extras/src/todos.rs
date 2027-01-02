@@ -691,8 +691,12 @@ fn default_chip(knobs: &Knobs, p: &Pal, key: &str, label: String, open: bool) ->
     let [far, near, ring, edge] = p.raised;
     let chip = row().key(key).role("button").label(label).expanded(open).focus_default(p)
         .h(session_view::jump::chip_height())
-        .px(10.0).gap(8.0).center_y().radius(knobs.get(&session_view::knobs::CAPSULE_RADIUS)).fill(bg)
-        .box_shadow(far).box_shadow(near).box_shadow(ring).box_shadow(edge);
+        .px(10.0).gap(8.0).center_y().radius(session_view::style::control_radius(knobs.get(&session_view::knobs::CAPSULE_RADIUS)));
+    let chip = if session_view::style::flat() {
+        chip.fill(bg).border(1.0, p.border)
+    } else {
+        chip.fill(bg).box_shadow(far).box_shadow(near).box_shadow(ring).box_shadow(edge)
+    };
     if open { chip } else { chip.hover(p.hover).press(p.pressed) }
 }
 

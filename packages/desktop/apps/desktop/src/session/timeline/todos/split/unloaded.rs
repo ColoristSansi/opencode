@@ -272,7 +272,7 @@ pub(super) fn pill(s: &App, p: &Pal, id: &str) -> Option<El> {
                 .h(16.0)
                 .px(4.0)
                 .center()
-                .radius(2.0)
+                .radius(opencode_ui::style::badge_radius(2.0))
                 .fill(p.layer2)
                 .box_shadow(hairline)
                 .child(

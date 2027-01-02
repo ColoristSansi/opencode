@@ -184,6 +184,9 @@ thread_local! {
     static STICKY_TOP: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
     // Default true so standalone viewers and wasm32 DOM a11y keep labels until a window sets it.
     static A11Y_ACTIVE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+    // Flat shell look (Windows wide side-tab windows): square containers, 6 pt controls, no
+    // shadows or frosted glass. Off everywhere else.
+    static FLAT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Settings › Preferences › Timeline width (`timelineWidth`), as `--container-session` less its
@@ -212,8 +215,20 @@ pub fn content_w() -> f32 { SESSION_W.get() }
 pub fn dock_w() -> f32 { content_w() + 2.0 * DOCK_SIDE }
 /// Sets the column the frame's session views draw at; the host calls it before building them.
 pub fn set_content_w(w: f32) { SESSION_W.set(w); }
-/// Tells this frame's session views the window is narrow; the host calls it before building them.
+/// Tells this frame's views the window is narrow; the host calls it before building them.
 pub fn set_narrow(narrow: bool) { NARROW.set(narrow); }
+/// Tells this frame's views the host draws the flat shell (Windows, side tabs, wide window):
+/// full-height columns with 1 pt rules, square containers, 6 pt controls and no elevation.
+pub fn set_flat(flat: bool) { FLAT.set(flat); }
+/// The flat shell look is active this frame.
+pub fn flat() -> bool { FLAT.get() }
+/// Corner radius of structural containers (columns, panels, dialogs, menus): square under the
+/// flat shell, `legacy` otherwise.
+pub fn container_radius(legacy: f32) -> f32 { if flat() { 0.0 } else { legacy } }
+/// Corner radius of controls (buttons, inputs, tabs, cards): 6 pt under the flat shell.
+pub fn control_radius(legacy: f32) -> f32 { if flat() { 6.0 } else { legacy } }
+/// Corner radius of badges and small indicators: 4 pt under the flat shell.
+pub fn badge_radius(legacy: f32) -> f32 { if flat() { 4.0 } else { legacy } }
 /// The window is below Desktop's 768 px breakpoint this frame.
 pub fn narrow() -> bool { NARROW.get() }
 /// Tells this frame's session views the pointer can't hover (`Cx::hover_none`), so what a

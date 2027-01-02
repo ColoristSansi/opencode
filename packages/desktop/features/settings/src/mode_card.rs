@@ -51,13 +51,13 @@ pub(crate) fn card(p: &Pal, key: &'static str, label: &'static str, sketch: Sket
         .child(place(window(p, sketch, checked)).opacity(if checked { 1.0 } else { 0.45 })).child(fade);
     // overflow: hidden, here rather than on the card, which would clip its own focus ring.
     // Keep intrinsic auto height on `body` and `name` (no `grow(1.0)`, which sets `flex-basis: 0` and collapses the label row to `pb(8)`).
-    let body = col().key("body").w_full().shrink().min_w(0.0).border(1.0, Color::TRANSPARENT).border_layout().clip_rounded(8.0)
+    let body = col().key("body").w_full().shrink().min_w(0.0).border(1.0, Color::TRANSPARENT).border_layout().clip_rounded(opencode_ui::style::control_radius(8.0))
         .child(sketch_box).child(row().key("name").w_full().px(name_px).pb(8.0).center().child(name));
-    let ring = |key: &'static str, color: Color, w: f32| el().key(key).pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(8.0).border(w, color);
+    let ring = |key: &'static str, color: Color, w: f32| el().key(key).pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(opencode_ui::style::control_radius(8.0)).border(w, color);
     // `:has(input:focus-visible)`: a 2pt `border-focus` outline 2pt out. `cursor: pointer` (`interface-mode.css:23`), which Desktop's cursor
     // reset does not name.
     el().key(key).role("radio").label_static(label).focusable(true).focus_selected(checked).focus_default(p)
-        .w(CARD_W).items_stretch().shrink().min_w(0.0).radius(8.0).fill(c.bg_base).cursor(rune::Cursor::Pointer)
+        .w(CARD_W).items_stretch().shrink().min_w(0.0).radius(opencode_ui::style::control_radius(8.0)).fill(c.bg_base).cursor(rune::Cursor::Pointer)
         .hover_group().child(body)
         .children((!checked).then(|| ring("border", c.border_muted, 1.0).group_opacity(1.0, 0.0)))
         .children((!checked).then(|| ring("hover-border", c.border_strong, 1.0).group_opacity(0.0, 1.0)))

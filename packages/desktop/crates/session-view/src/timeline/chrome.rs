@@ -132,7 +132,7 @@ pub(super) fn empty_fallback_row(
     highlighted: bool,
 ) -> El {
     let row_el = if highlighted {
-        col().fill(pal.accent.alpha(0.12)).radius(8.0)
+        col().fill(pal.accent.alpha(0.12)).radius(opencode_ui::style::control_radius(8.0))
     } else {
         col()
     };

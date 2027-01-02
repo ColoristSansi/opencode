@@ -433,8 +433,8 @@ fn file_item_inner(
         .flatten();
     // The card's bottom corners round whichever section ends it: the errors, the change or the row.
     let end = errors.is_none();
-    let top = if shape.first { RADIUS } else { 0.0 };
-    let bottom = if shape.last && end && !show_body { RADIUS } else { 0.0 };
+    let top = if shape.first { opencode_ui::style::control_radius(RADIUS) } else { 0.0 };
+    let bottom = if shape.last && end && !show_body { opencode_ui::style::control_radius(RADIUS) } else { 0.0 };
     let kind = item.kind();
     let (chained, counts) = if show_body {
         let ch = item.chained(cx.session);
@@ -486,7 +486,7 @@ fn file_item_inner(
         toggle_args,
     );
     let views = diffs.map(|diffs| {
-        let corner = if shape.last && end { RADIUS } else { 0.0 };
+        let corner = if shape.last && end { opencode_ui::style::control_radius(RADIUS) } else { 0.0 };
         let inner = (corner - 1.0).max(0.0);
         let has_patches = !diffs.is_empty();
         let diff_count = diffs.len();

@@ -108,12 +108,17 @@ pub fn chrome_with_count(
     steps: [El; 2],
     close_btn: El,
 ) -> El {
+    let flat = crate::style::flat();
     let bar = row().key(root_key);
     let bar = match (kit(p).forced, floating.is_some(), focused) {
         (Some(highlight), _, _) => {
             let bar = bar.box_shadow(Shadow { spread: 1.0, color: p.text, ..Shadow::default() });
             if focused { bar.outline(2.0, 2.0, highlight) } else { bar }
         }
+        // Flat shell: a solid search field with its 1 pt border, keeping only the focus ring
+        // (the floating drop shadows go).
+        (None, true, true) if flat => bar.box_shadow(Shadow { spread: 1.0, color: p.v2.border_focus, ..Shadow::default() }),
+        (None, true, false) if flat => bar,
         (None, true, true) => {
             // Keep `p.floating`'s drop shadows while replacing its resting 0.5 pt outer ring and
             // top lit edge with the 1 pt focus ring so the two rings do not double up.
@@ -124,13 +129,14 @@ pub fn chrome_with_count(
         }
         (None, true, false) => bar.elevate(p.floating),
         (None, false, true) => bar.box_shadow(Shadow { spread: 1.0, color: p.v2.border_focus, ..Shadow::default() }),
+        (None, false, false) if flat => bar,
         (None, false, false) => bar.box_shadow(Pal::ring_out(p.border)),
     };
     let bar = match floating {
         Some(top) => bar.pin(None, Some(if top < 0.0 { 8.0 } else { top }), Some(8.0), None),
         None => bar,
     };
-    bar.transition(Transition::none())
+    let bar = bar.transition(Transition::none())
         .h(28.0)
         .w(240.0)
         .pl(8.0)
@@ -138,8 +144,9 @@ pub fn chrome_with_count(
         .gap(8.0)
         .center_y()
         .radius(6.0)
-        .fill(p.bg_base)
-        .child(
+        .fill(p.bg_base);
+    let bar = if flat { bar.border(1.0, p.border) } else { bar };
+    bar.child(
             with_prefixed_key(prefix, "-value", |k| row().key(k))
                 .grow(1.0)
                 .shrink()

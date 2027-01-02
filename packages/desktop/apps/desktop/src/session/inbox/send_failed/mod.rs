@@ -679,7 +679,7 @@ pub(crate) mod fallback {
     }
 
     pub(crate) fn panel_el(p: &Pal, phase: LoadPhase, has_queued: bool, on_retry: fn(&mut App, &mut Tx), on_reload: fn(&mut App, &mut Tx)) -> El {
-        let shell = col().key("queue").w_full().max_w(dock_w()).radius(10.0).clip_soft(0.0);
+        let shell = col().key("queue").w_full().max_w(dock_w()).radius(opencode_ui::style::control_radius(10.0)).clip_soft(0.0);
         if !has_queued { return shell.h(0.0); }
         let inner = match phase {
             LoadPhase::Failed { stale } => {

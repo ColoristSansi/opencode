@@ -637,7 +637,7 @@ fn finish_page_scroller(p: &Pal, pane: String, gutter: f32, scroll: El) -> El {
         .w_full()
         .grow(1.0)
         .min_h(0.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.bg_base)
         .elevate(p.raised)
         // `p.raised` already supplies the 0.5 pt outer ring; omit `document-surface.css`'s
@@ -647,7 +647,7 @@ fn finish_page_scroller(p: &Pal, pane: String, gutter: f32, scroll: El) -> El {
                 .w_full()
                 .grow(1.0)
                 .min_h(0.0)
-                .clip_rounded(8.0)
+                .clip_rounded(opencode_ui::style::control_radius(8.0))
                 .child(scroll),
         );
     // `[data-document-surface-inset]`: 1 pt above keeps the raised shadow's top edge.

@@ -274,7 +274,7 @@ pub(super) fn render_card_body(
                     .w_full()
                     .min_w(0.0)
                     .padding(FRAME_PAD)
-                    .radius(12.0)
+                    .radius(opencode_ui::style::control_radius(12.0))
                     .fill(p.bg_base)
                     .border(0.5, p.border)
                     .child(frame)

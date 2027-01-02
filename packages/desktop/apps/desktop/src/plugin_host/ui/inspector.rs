@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 use opencode_i18n::t;
 use opencode_ui::dialog::{DialogSize, TITLE};
 use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
 use opencode_ui::style::UI_SMALL;
 use opencode_ui::virtual_key::{with_prefixed_key, with_u64_key};
 use opencode_ui::widgets::{BODY, DIALOG_CLOSE, Fit, button, dialog_window, sized_modal, status_dot};
@@ -417,9 +417,9 @@ fn dialog_shell(p: &Pal, label: String, inner: El) -> El {
         .label(label)
         .w_full()
         .h_full()
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.layer1)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .modal_tx(true, |s: &mut App, tx: &mut Tx| dismiss(s, tx))
         .child(inner)
 }
@@ -445,7 +445,7 @@ fn inspector_card(p: &Pal, lp: &Plugin, session: &InspectorSession) -> El {
         .key("plugin-inspector-inner")
         .w_full()
         .h_full()
-        .clip_rounded(12.0)
+        .clip_rounded(opencode_ui::style::control_radius(12.0))
         .child(header(p, lp))
         .child(rule(0.5, p.border))
         .child(metrics_strip(p, lp))
@@ -469,7 +469,7 @@ fn missing_card(p: &Pal, plugin_id: &str) -> El {
         .center()
         .padding(24.0)
         .child(text(t!("rune.plugins.inspector.missing")).font(BODY).color(p.muted));
-    let inner = col().w_full().h_full().clip_rounded(12.0).child(head).child(rule(0.5, p.border)).child(body);
+    let inner = col().w_full().h_full().clip_rounded(opencode_ui::style::control_radius(12.0)).child(head).child(rule(0.5, p.border)).child(body);
     dialog_shell(p, t!("rune.plugins.inspector.title").to_owned(), inner)
 }
 

@@ -168,8 +168,8 @@ impl PanelsHost for App {
             0.0
         };
         let mut h = DefaultHasher::new();
-        (c.lights_end.to_bits(), c.row_h.to_bits(), c.row_pad.to_bits(), c.caption_w.to_bits(), c.hairline.to_bits(), std::mem::discriminant(&c.layout), c.narrow, c.bottom, lead_inset.to_bits(), focused).hash(&mut h);
-        PanelChrome { top: c.top(), foot: c.foot(), lead_inset, stamp: h.finish() }
+        (c.lights_end.to_bits(), c.row_h.to_bits(), c.row_pad.to_bits(), c.caption_w.to_bits(), c.hairline.to_bits(), std::mem::discriminant(&c.layout), c.narrow, c.bottom, c.flat, lead_inset.to_bits(), focused).hash(&mut h);
+        PanelChrome { top: if c.flat { 0.0 } else { c.top() }, foot: c.foot(), lead_inset, caption_w: if c.flat { c.caption_w } else { 0.0 }, stamp: h.finish() }
     }
 
     fn timeline_hidden(&self) -> bool {
@@ -194,7 +194,7 @@ impl PanelsHost for App {
     }
 
     fn pinned_review_toggle(&self) -> bool {
-        crate::shell::focus_mode::layout_buttons::pinned_layout_buttons(self)
+        crate::view::chrome().flat || crate::shell::focus_mode::layout_buttons::pinned_layout_buttons(self)
     }
 
     fn side_layout_controls_stamp(&self) -> u64 {

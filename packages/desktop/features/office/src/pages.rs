@@ -7,7 +7,7 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Elevate as _, Pal, SurfaceEdge as _};
 use opencode_ui::virtual_key::{format_u64, with_u64_key};
 use rune::{El, ScrollPos, TextStyle, Tx, col, el, row, text};
 
@@ -97,9 +97,9 @@ pub fn view<H: 'static>(p: &Pal, id: u64, labels: &Labels) -> El {
         .pin(None, None, Some(12.0), Some(12.0))
         .padding(4.0)
         .center_y()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.bg_base)
-        .elevate(p.raised)
+        .surface_edge(p, p.raised)
         .child(control::<H>(p, id, "office-zoom-in", &labels.zoom_in, &rune_theme_opencode::icons::OUTLINE_MAGNIFIER_PLUS, disabled || zoom >= MAX_ZOOM, |z| (z * ZOOM_STEP).min(MAX_ZOOM)))
         .child(divider(p))
         .child(control::<H>(p, id, "office-zoom-out", &labels.zoom_out, &rune_theme_opencode::icons::OUTLINE_MAGNIFIER_MINUS, disabled || zoom <= MIN_ZOOM, |z| (z / ZOOM_STEP).max(MIN_ZOOM)))
@@ -158,7 +158,7 @@ fn page_row(p: &Pal, env: RowEnv, i: usize, page: &office_protocol::PageInfo, is
             let mut inner = el()
                 .w_full()
                 .h_full()
-                .clip_rounded(8.0)
+                .clip_rounded(opencode_ui::style::control_radius(8.0))
                 .child(el().w_full().h_full().effect(mark));
             // A hidden slide fades the way paper over it would, in every theme.
             if page.hidden {
@@ -179,7 +179,7 @@ fn page_row(p: &Pal, env: RowEnv, i: usize, page: &office_protocol::PageInfo, is
                 .role("img")
                 .label(label)
                 .size(w, h)
-                .radius(8.0)
+                .radius(opencode_ui::style::control_radius(8.0))
                 .fill(rune::Color::WHITE)
                 .elevate(p.raised)
                 .child(inner);

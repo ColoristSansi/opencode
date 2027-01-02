@@ -74,7 +74,7 @@ pub(crate) fn bar(s: &App, p: &Pal) -> Option<El> {
         .pr(4.0)
         .gap(4.0)
         .center_y()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(p.layer1)
         .border(1.0, p.border)
         .no_window_drag()

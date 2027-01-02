@@ -7,8 +7,8 @@
 use std::cell::Cell;
 
 use opencode_i18n::t;
-use opencode_ui::palette::{Elevate, Pal, kit};
-use opencode_ui::style::{COMPOSER_RADIUS, composer_fill, dock_w};
+use opencode_ui::palette::{Elevate, Pal, SurfaceEdge as _, kit};
+use opencode_ui::style::{COMPOSER_RADIUS, composer_fill, control_radius, dock_w, flat};
 use opencode_ui::widgets::{
     BODY, BODY_MED, DialogKind, DialogSize, Fit, button, dialog_card, dialog_window, sized_modal,
 };
@@ -193,9 +193,9 @@ pub(super) fn location_panel(split: &ComposerGuardsSplit, p: &Pal, is_draft: boo
         .w_full()
         .max_w(dock_w())
         .padding(12.0)
-        .radius(10.0)
+        .radius(control_radius(10.0))
         .fill(p.bg_base)
-        .elevate(p.raised)
+        .surface_edge(p, p.raised)
         .child(body)
 }
 
@@ -226,7 +226,7 @@ pub(super) fn go_limit_tray(split: &ComposerGuardsSplit, p: &Pal) -> El {
         .px(12.0)
         .pt(8.0)
         .pb(20.0)
-        .radius(10.0)
+        .radius(control_radius(10.0))
         .fill(p.bg_base)
         .box_shadow(Pal::ring_in(p.border))
         .child(body)
@@ -261,18 +261,20 @@ pub(super) fn free_limit_panel(p: &Pal) -> El {
             failed_body(p, kind, spec, 2.0)
         }
     };
-    col()
+    let card = col()
         .key("session-free-limit")
         .role("status")
         .label_static(t!("session.freeLimit.title"))
         .w_full()
         .max_w(dock_w())
-        .corners([COMPOSER_RADIUS; 4])
-        .box_shadow(Pal::ring_out(p.bg_base))
-        .fill(composer_fill(p))
-        .elevate(p.raised)
-        .padding(12.0)
-        .child(inner)
+        .corners([control_radius(COMPOSER_RADIUS); 4]);
+    // Flat shell: solid composer fill with a 1 pt border, no ring or drop shadows.
+    let card = if flat() {
+        card.fill(composer_fill(p)).surface_edge(p, p.raised)
+    } else {
+        card.box_shadow(Pal::ring_out(p.bg_base)).fill(composer_fill(p)).elevate(p.raised)
+    };
+    card.padding(12.0).child(inner)
 }
 
 pub(super) fn deep_link_dialog(

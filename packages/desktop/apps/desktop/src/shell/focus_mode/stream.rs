@@ -4,7 +4,7 @@ use opencode_kit::model::{Message, Part, ToolStatus};
 use opencode_ui::focus::FocusExt;
 use opencode_ui::palette::{Elevate as _, Pal};
 use opencode_ui::scroller::{Bar, scroller};
-use opencode_ui::style::{UI_SMALL, activity_ring_sized};
+use opencode_ui::style::{UI_SMALL, activity_ring_sized, control_radius};
 use rune::{El, ScrollFade, Tracked, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -258,7 +258,7 @@ pub(super) fn tool_chip(p: &Pal, tool: &ToolSnap, idx: usize, selected: bool) ->
         .px(7.0)
         .gap(4.0)
         .center_y()
-        .radius(999.0)
+        .radius(control_radius(999.0))
         .focus_inset(p)
         .fill(fill)
         .border(1.0, p.border_muted)
@@ -299,7 +299,7 @@ where
         .help(tip)
         .help_side(rune::Side::Top)
         .size(24.0, 24.0)
-        .radius(5.0)
+        .radius(control_radius(5.0))
         .center()
         .focus_inset(p)
         .fill(if active { p.row_active } else { p.bg_base.alpha(0.0) })

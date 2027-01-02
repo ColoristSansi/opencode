@@ -207,14 +207,16 @@ pub(super) fn items(s: &App, p: &Pal, scope: &str, queues: bool) -> Vec<El> {
     })]
 }
 
-/// Trailing toolbar controls placed immediately before `submit-slot` (`exit-shell` and the
-/// dictation mic), cached in their own `region_with` and grouped inside `toolbar-trailing` so
-/// wide-to-dock launches glide them together with `submit-slot` along the shrinking right edge.
+/// Trailing toolbar controls placed immediately before `submit-slot` (`exit-shell`, the context
+/// usage trigger and the dictation mic), cached in their own `region_with` and grouped inside
+/// `toolbar-trailing` so wide-to-dock launches glide them together with `submit-slot` along the
+/// shrinking right edge.
 pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
     let meta = Rc::new(ToolbarModelMeta::resolve(s));
+    let slot = context_slot(s, p, scope, &meta);
     let scope_key = if scope.is_empty() { Cow::Borrowed("") } else { Cow::Owned(scope.to_owned()) };
-    PENDING_META.with_borrow_mut(|slot| {
-        *slot = Some(PendingToolbarMeta {
+    PENDING_META.with_borrow_mut(|pending| {
+        *pending = Some(PendingToolbarMeta {
             app: std::ptr::from_ref(s) as usize,
             scope: scope_key,
             meta: Rc::clone(&meta),
@@ -238,6 +240,12 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
             meta.presets,
             meta.badge_stamp,
         ),
+        (
+            super::super::header::plugins::context_in_composer(s, scope),
+            super::super::header::plugins::composer_context_stamp(s, scope),
+            slot as u8,
+            rune::memo::layout_with(&super::super::header::scoped(scope, "composer"), |r| r[2].to_bits()),
+        ),
     );
     vec![rune::region_with(key.clone(), inputs, || {
         row()
@@ -245,7 +253,7 @@ pub(super) fn trailing(s: &App, p: &Pal, scope: &str) -> Vec<El> {
             .h(28.0)
             .center_y()
             .shrink()
-            .children(trailing_inner(s, p, scope, &meta))
+            .children(trailing_inner(s, p, scope, &meta, slot))
     })]
 }
 
@@ -279,8 +287,9 @@ fn items_inner(
     let has_mic = crate::dictation::toolbar(s, p).is_some();
     let dictating = crate::dictation::is_active(s) || crate::dictation::has_error(s);
     let shell_w = shell_exit_w(s);
+    let ctx_w = context_slot(s, p, scope, meta).width();
     let fold_with = |effort_w: Option<f32>| {
-        folds(scope, shell_w, m.agent_w, m.model_w, m.badge_w, effort_w, has_mic, dictating)
+        folds(scope, shell_w, m.agent_w, m.model_w, m.badge_w, effort_w, has_mic, dictating, ctx_w)
     };
     let fold = fold_with(m.effort_w.filter(|_| !m.default_effort));
     let effort_shows =
@@ -337,18 +346,71 @@ fn items_inner(
 // The mic and Submit share one trailing cluster, outside the toolbar's 2 pt gaps.
 const MIC_GAP: f32 = 6.0;
 
-fn trailing_inner(s: &App, p: &Pal, scope: &str, meta: &ToolbarModelMeta) -> Vec<El> {
+/// Width budget of the flat shell's context usage trigger (`◯ 15k · $2.15`) with its gap.
+const CONTEXT_USAGE_W: f32 = 136.0;
+/// Width budget of the ring-only context trigger when the tool row is too narrow for the numbers.
+const CONTEXT_RING_W: f32 = 30.0;
+
+/// How the flat shell's composer tool row shows the session context usage trigger.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ContextSlot {
+    Hidden,
+    Ring,
+    Full,
+}
+
+impl ContextSlot {
+    fn width(self) -> f32 {
+        match self {
+            Self::Hidden => 0.0,
+            Self::Ring => CONTEXT_RING_W,
+            Self::Full => CONTEXT_USAGE_W,
+        }
+    }
+}
+
+/// Fits the context usage trigger into the trailing cluster of the flat shell's session composer:
+/// full (ring + tokens + cost) when it fits beside the most-folded tool row, the ring alone when
+/// only that fits, hidden below that so pickers never overflow.
+fn context_slot(s: &App, p: &Pal, scope: &str, meta: &ToolbarModelMeta) -> ContextSlot {
+    if !super::super::header::plugins::context_in_composer(s, scope) {
+        return ContextSlot::Hidden;
+    }
+    let m = meta.measured(s);
+    let dictating = crate::dictation::is_active(s) || crate::dictation::has_error(s);
+    let has_mic = crate::dictation::toolbar(s, p).is_some();
+    let eff = m.effort_w.filter(|_| !m.default_effort);
+    let needs = fold_needs(shell_exit_w(s), m.agent_w, m.model_w, m.badge_w, eff, has_mic, dictating);
+    let Some(room) = rune::memo::layout_with(&super::super::header::scoped(scope, "composer"), |r| r[2] - 16.0) else {
+        return ContextSlot::Hidden;
+    };
+    let need = needs[narrow::Toolbar::FOLDS];
+    if room + 0.5 >= need + CONTEXT_USAGE_W {
+        ContextSlot::Full
+    } else if room + 0.5 >= need + CONTEXT_RING_W {
+        ContextSlot::Ring
+    } else {
+        ContextSlot::Hidden
+    }
+}
+
+fn trailing_inner(s: &App, p: &Pal, scope: &str, meta: &ToolbarModelMeta, slot: ContextSlot) -> Vec<El> {
     let shell = s.kernel.slots.get(&crate::add_menu::ADD_MENU).shell();
     let mic = crate::dictation::toolbar(s, p);
     let dictating = crate::dictation::is_active(s) || crate::dictation::has_error(s);
     let mut out = Vec::new();
+    if slot != ContextSlot::Hidden
+        && let Some(usage) = super::super::header::plugins::composer_context_usage(s, p, scope, slot == ContextSlot::Ring)
+    {
+        out.push(usage.mr(2.0));
+    }
     // Shell mode keeps Exit 12 pt before Send (`me-3`: 10 pt + 2 pt toolbar gap), unless a
     // dictation also runs beside it (`editor.tsx:491-528`).
     if shell {
         out.push(crate::add_menu::exit_shell_button(p, s.layout.narrow.sm()).mr(12.0));
     }
     if let Some(m) = mic {
-        let show_mic = dictating || (!shell && fold_for_mic(s, scope, dictating, meta).mic);
+        let show_mic = dictating || (!shell && fold_for_mic(s, scope, dictating, meta, slot).mic);
         if show_mic {
             out.push(m.mr(MIC_GAP));
         }
@@ -356,11 +418,11 @@ fn trailing_inner(s: &App, p: &Pal, scope: &str, meta: &ToolbarModelMeta) -> Vec
     out
 }
 
-fn fold_for_mic(s: &App, scope: &str, dictating: bool, meta: &ToolbarModelMeta) -> narrow::Toolbar {
+fn fold_for_mic(s: &App, scope: &str, dictating: bool, meta: &ToolbarModelMeta, slot: ContextSlot) -> narrow::Toolbar {
     let m = meta.measured(s);
     let shell_w = shell_exit_w(s);
     let eff = m.effort_w.filter(|_| !m.default_effort);
-    folds(scope, shell_w, m.agent_w, m.model_w, m.badge_w, eff, true, dictating)
+    folds(scope, shell_w, m.agent_w, m.model_w, m.badge_w, eff, true, dictating, slot.width())
 }
 
 fn shell_exit_w(s: &App) -> Option<f32> {
@@ -371,10 +433,9 @@ fn shell_exit_w(s: &App) -> Option<f32> {
     })
 }
 
-/// How far the toolbar folds to fit the width the composer had at the last layout.
+/// The toolbar width after each fold step `0..=FOLDS` before the flat shell's context trigger.
 #[allow(clippy::too_many_arguments)]
-fn folds(
-    scope: &str,
+fn fold_needs(
     shell_w: Option<f32>,
     agent_w: Option<f32>,
     // The model's label's `[no_chevron, chevron]` widths (`model_label_w`).
@@ -383,7 +444,7 @@ fn folds(
     effort_w: Option<f32>,
     mic: bool,
     dictating: bool,
-) -> narrow::Toolbar {
+) -> [f32; narrow::Toolbar::FOLDS + 1] {
     let model_w = model_w.map(|w| w + badge_w);
     // A ghost button: 11 in, then the chevron 4 after the label and 7 from the end, or 11.
     let chip = |text_w: f32, chevron: bool| 11.0 + text_w + if chevron { 27.0 } else { 11.0 };
@@ -414,10 +475,28 @@ fn folds(
         }
         sum + 2.0 * (count - 1) as f32
     };
-    // Compare against the 7 fold thresholds inside `layout_with` so continuous pane-resize drags
+    std::array::from_fn(need)
+}
+
+/// How far the toolbar folds to fit the width the composer had at the last layout. `context_w`
+/// is the flat shell's trailing context usage trigger (its own cluster, outside the 2 pt gaps).
+#[allow(clippy::too_many_arguments)]
+fn folds(
+    scope: &str,
+    shell_w: Option<f32>,
+    agent_w: Option<f32>,
+    model_w: [f32; 2],
+    badge_w: f32,
+    effort_w: Option<f32>,
+    mic: bool,
+    dictating: bool,
+    context_w: f32,
+) -> narrow::Toolbar {
+    let base = fold_needs(shell_w, agent_w, model_w, badge_w, effort_w, mic, dictating);
+    let needs: [f32; narrow::Toolbar::FOLDS + 1] = base.map(|n| n + context_w);
+    // Compare against the fold thresholds inside `layout_with` so continuous pane-resize drags
     // return an unchanged step `0..=6` instead of a raw width, avoiding per-pixel `composer-dock`
     // invalidations and extra Rune layout-convergence view passes (`PASSES = 2`).
-    let needs: [f32; narrow::Toolbar::FOLDS + 1] = std::array::from_fn(need);
     let step = rune::memo::layout_with(&super::super::header::scoped(scope, "composer"), move |r| {
         narrow::steps(Some(r[2] - 16.0), narrow::Toolbar::FOLDS, |k| needs[k])
     })

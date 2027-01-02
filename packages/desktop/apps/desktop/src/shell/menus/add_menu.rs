@@ -31,7 +31,7 @@ use session_view::composer::mode::{self, Effect, Event, Mode};
 use opencode_kit::client::{Prompt, Write};
 use opencode_kit::model::Delivery;
 
-use crate::palette::{Elevate, Pal};
+use crate::palette::{Pal, SurfaceEdge};
 use crate::view::UI;
 use crate::slash::Slash;
 use crate::{App, Route, Source};
@@ -641,7 +641,7 @@ fn menu_impl(s: &App, p: &Pal) -> Option<[El; 2]> {
     let mut menu = (if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply_menu(base_menu)
     } else {
-        base_menu.fill(p.layer1).elevate(p.floating)
+        base_menu.fill(p.layer1).surface_edge(p, p.floating)
     })
         .transition(crate::popover::motion::transition(&s.diag.knobs, rune::Side::Top, rune::Align::Start))
         .instant_changes().on_key(App::add_key).on_press(|_: &mut App| {});

@@ -1,5 +1,6 @@
 //! The animated side column and the layout of its visible panes.
 
+mod flat;
 mod frame;
 mod slot;
 mod transition;

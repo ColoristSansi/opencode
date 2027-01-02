@@ -121,7 +121,7 @@ fn copy_path_button_inner(s: &dyn AutomationsHost, p: &Pal, id: &str, shown: Str
         .center_y()
         .shrink()
         .min_w(0.0)
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .focus_inset(p)
         .hover_group()
         .hover(p.hover);
@@ -440,7 +440,7 @@ fn copy_button(p: &Pal, copy_key: String, body: Rc<str>, done: bool, ops: &dyn S
         .help_open(done)
         .size(24.0, 24.0)
         .center()
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .focus_default(p)
         .hover(p.hover)
         .press(p.pressed);

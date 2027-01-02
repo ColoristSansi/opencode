@@ -34,7 +34,7 @@ fn button_face(p: &Pal, key: &'static str, label: Cow<'static, str>, content: El
             b.help(s)
         }
     };
-    let b = b.focusable(true).focus_ring(1.0, -3.0, p.v2.border_focus).radius(18.0)
+    let b = b.focusable(true).focus_ring(1.0, -3.0, p.v2.border_focus).radius(opencode_ui::style::control_radius(18.0))
         .hover(p.hover).press(p.pressed).press_scale(0.96)
         .child(content);
     if disabled { b.disabled(true).opacity(0.35) } else { b }
@@ -59,7 +59,7 @@ fn expand_face(p: &Pal) -> El {
     let label = opencode_i18n::t!("plugin.file.view.fullscreen");
     el().key("clip-fullscreen").size(40.0, 36.0).center()
         .role("button").label_static(label).help(label)
-        .focusable(true).focus_ring(1.0, -3.0, p.v2.border_focus).radius(20.0)
+        .focusable(true).focus_ring(1.0, -3.0, p.v2.border_focus).radius(opencode_ui::style::control_radius(20.0))
         .hover(p.hover).press(p.pressed).press_scale(0.96)
         .child(icon(&rune_theme_opencode::icons::OUTLINE_EXPAND, 20.0).color(p.icon))
 }
@@ -138,7 +138,7 @@ impl Clip {
 
     pub(crate) fn audio_bar<S: TimelineHost>(self: &Rc<Self>, p: &Pal, name: &str) -> El {
         let clip = self.clone();
-        el().key("audio-controls").w_full().h(68.0).radius(12.0).continuous_corners()
+        el().key("audio-controls").w_full().h(68.0).radius(opencode_ui::style::control_radius(12.0)).continuous_corners()
             .fill(p.layer2).box_shadow(Pal::ring_in(p.border_muted))
             .child(buttons::<S>(p, self, name))
             .child(seek::view::<S>(p, self, name).pin(Some(0.0), Some(0.0), Some(0.0), None))
@@ -158,9 +158,17 @@ fn controls<S: TimelineHost>(c: &Rc<Clip>, name: &str) -> El {
     let hud = el().key("controls").w_full().h(HUD_HEIGHT)
         .group_opacity(if shown { 1.0 } else { 0.0 }, 1.0)
         .opacity_motion(if shown { INSTANT } else { HUD_HIDE })
-        .child(el().key("material").pin(Some(0.0), Some(23.0), Some(0.0), Some(0.0))
-            .radius(12.0).continuous_corners().fill(p.bg_deep.alpha(0.85)).box_shadow(Pal::ring_in(p.border))
-            .on_background_press(|_: &mut S, tx: &mut Tx| tx.live_only()))
+        .child({
+            let material = el().key("material").pin(Some(0.0), Some(23.0), Some(0.0), Some(0.0))
+                .radius(opencode_ui::style::control_radius(12.0)).continuous_corners()
+                .fill(if opencode_ui::style::flat() { p.bg_deep } else { p.bg_deep.alpha(0.85) });
+            let material = if opencode_ui::style::flat() {
+                material.border(1.0, p.border)
+            } else {
+                material.box_shadow(Pal::ring_in(p.border))
+            };
+            material.on_background_press(|_: &mut S, tx: &mut Tx| tx.live_only())
+        })
         .child(buttons::<S>(&p, c, name))
         .child(seek::view::<S>(&p, c, name).pin(Some(0.0), Some(0.0), Some(0.0), None));
     el().key("hud").pin(Some(10.0), None, Some(10.0), Some(8.0)).h(HUD_HEIGHT)
@@ -185,8 +193,9 @@ fn stage_shell(p: &Pal, c: &Clip) -> El {
     // clips get centered letterboxing so their controls still have room.
     let ratio = c.player.natural_size().filter(|&(w, h)| w > 0 && h > 0)
         .map_or(16.0 / 9.0, |(w, h)| w as f32 / h as f32).clamp(9.0 / 16.0, 3.0);
+    let r = opencode_ui::style::control_radius(10.0);
     el().w_full().max_w(420.0 * ratio).aspect_ratio(ratio).self_center()
-        .fill(Color::BLACK).radius(10.0).clip_rounded(10.0).continuous_corners()
+        .fill(Color::BLACK).radius(r).clip_rounded(r).continuous_corners()
         .box_shadow(Pal::ring_in(p.border_muted))
 }
 

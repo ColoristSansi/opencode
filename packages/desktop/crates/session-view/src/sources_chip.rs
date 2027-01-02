@@ -192,7 +192,7 @@ pub fn chip<S: TimelineHost>(s: &S, p: &Pal, chip: &Chip) -> El {
         .pr(8.0)
         .gap(6.0)
         .center_y()
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .focus_default(p)
         .fill(p.hover)
         .hover(p.pressed)

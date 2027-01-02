@@ -66,6 +66,10 @@ fn clear_button(p: &Pal) -> El {
 /// The bar's raised surface: lit from above in dark, where a shadow alone is lost on the
 /// sidebar; a plain hairline in light.
 fn lift(p: &Pal, b: El) -> El {
+    // Flat shell: no drop shadows; the bar reads as a solid toolbar with a 1 pt border.
+    if opencode_ui::style::flat() {
+        return b.border(1.0, p.border);
+    }
     // Only apply `p.floating`'s drop shadows (`[0..2]`); `[2]` and `[3]` paint an outer 0.5 pt
     // ring + top lit edge that otherwise double up against the custom inner rim above.
     let [far, near, _, _] = p.floating;

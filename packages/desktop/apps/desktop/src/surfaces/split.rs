@@ -488,7 +488,7 @@ pub(crate) fn failed_pane(
                 .max_w(360.0)
                 .padding(18.0)
                 .gap(10.0)
-                .radius(10.0)
+                .radius(opencode_ui::style::control_radius(10.0))
                 .fill(p.layer1)
                 .border(0.5, p.border_muted)
                 .child(text(title).font(widgets::BODY_MED).color(p.text).wrap().w_full())

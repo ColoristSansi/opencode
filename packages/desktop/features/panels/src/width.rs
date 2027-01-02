@@ -44,6 +44,22 @@ const REVIEW_FIT_SPLIT_W: f32 = 800.0;
 const ROW_INSET: f32 = 8.0;
 const ROW_GAP: f32 = 8.0;
 
+/// Horizontal shell inset on each side of the session row: 8 pt upstream, none under the flat
+/// shell (columns run edge to edge, separated by a 1 pt rule).
+pub fn row_inset() -> f32 {
+    if opencode_ui::style::flat() { 0.0 } else { ROW_INSET }
+}
+
+/// Gap between the chat panel and the side region: 8 pt upstream, none under the flat shell.
+pub fn row_gap() -> f32 {
+    if opencode_ui::style::flat() { 0.0 } else { ROW_GAP }
+}
+
+/// Combined horizontal inset the chat panel keeps inside the session row (both sides).
+pub fn row_inset_x2() -> f32 {
+    row_inset() * 2.0
+}
+
 /// Explicit state machine tracking whether a divider drag promotes a compact (tape) panel to Full.
 ///
 /// Enters [`CompactDrag::Armed`] on pointer down so a plain click (`Down -> Up`) keeps compact
@@ -248,16 +264,17 @@ pub fn clamp_session_width(width: f32, available: f32, split: bool, resized: boo
     width.max(min_w).min(max_w)
 }
 
-/// Outer `side-region` slot width (`w + ROW_GAP` when open with positive width, else `0.0`).
+/// Outer `side-region` slot width (`w + ROW_GAP` when open with positive width, else `0.0`);
+/// under the flat shell the column abuts the main column and its 1 pt rule sits on the shared edge.
 #[inline]
 pub fn side_slot_width(w: f32) -> f32 {
-    if w.is_finite() && w > 0.0 { w + ROW_GAP } else { 0.0 }
+    if w.is_finite() && w > 0.0 { w + row_gap() } else { 0.0 }
 }
 
 /// The session row's width less the gap between its panes (`available` in `screen-layout.ts`),
 /// for a window `zoomed_w` wide.
 pub fn session_row_available(host: &dyn PanelsHost, zoomed_w: f32) -> f32 {
-    (zoomed_w - host.sidebar_shown_w() - ROW_INSET * 2.0 - ROW_GAP).max(0.0)
+    (zoomed_w - host.sidebar_shown_w() - row_inset_x2() - row_gap()).max(0.0)
 }
 
 /// Coarse drag step for plugins that consume dimensions and for terminal grid updates.
@@ -341,7 +358,7 @@ pub fn chat_width(host: &dyn PanelsHost, zoomed_w: f32) -> f32 {
 /// inside the normal outer left/right insets when the timeline is hidden).
 pub fn side_width(host: &dyn PanelsHost, zoomed_w: f32) -> f32 {
     if host.timeline_hidden() {
-        return (zoomed_w - host.sidebar_shown_w() - ROW_INSET * 2.0).max(0.0);
+        return (zoomed_w - host.sidebar_shown_w() - row_inset_x2()).max(0.0);
     }
     let avail = session_row_available(host, zoomed_w);
     (avail - chat_width(host, zoomed_w)).max(0.0)
@@ -388,7 +405,7 @@ pub fn target_timeline_width(host: &dyn PanelsHost, zoomed_w: f32) -> Option<f32
     } else {
         0.0
     };
-    let target = (zoomed_w - host.sidebar_shown_w() - slot_w - ROW_INSET * 2.0).max(0.0);
+    let target = (zoomed_w - host.sidebar_shown_w() - slot_w - row_inset_x2()).max(0.0);
     (target > 0.0).then_some(target)
 }
 

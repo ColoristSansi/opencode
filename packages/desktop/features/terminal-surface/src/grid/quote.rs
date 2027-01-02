@@ -4,7 +4,7 @@
 //! from the selection's first and last cells, inside the terminal's bounds).
 
 use opencode_ui::keymap::modifier_label;
-use opencode_ui::palette::{Elevate, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge};
 use opencode_ui::style::{OUTLINE_QUOTE, composer_fill};
 use rune::{Anim, El, Spring, TextStyle, Transition, Tx, el, icon, row, text};
 use terminal::{SelectionOp, TerminalSnapshot};
@@ -202,9 +202,9 @@ fn quote_toolbar_shell(p: &Pal, button: El) -> El {
         .padding(2.0)
         .gap(2.0)
         .center_y()
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .fill(composer_fill(p))
-        .elevate(p.raised)
+        .surface_edge(p, p.raised)
         .transition(Transition::none())
         .motion(Spring::NONE)
         .opacity_motion(INSTANT)

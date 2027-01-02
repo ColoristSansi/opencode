@@ -383,7 +383,7 @@ fn header_actions(minimized: bool, fold_focused: bool, quiet: bool, dashes: Opti
 #[inline(never)]
 fn header_frame(p: &Pal, stacked: bool, minimized: bool, tint: bool, quiet: bool, details: El, actions: El) -> El {
     let v_pad = if minimized { 4.0 } else { 2.0 };
-    let tint_bg = el().key("q-header-tint").absolute(0.0, 0.0).w_full().h_full().radius(8.0).fill(if opencode_ui::glass::is_active() { p.hover } else { p.layer1 }).opacity(if tint { 1.0 } else { 0.0 }).opacity_motion(tint_ease(quiet));
+    let tint_bg = el().key("q-header-tint").absolute(0.0, 0.0).w_full().h_full().radius(opencode_ui::style::control_radius(8.0)).fill(if opencode_ui::glass::is_active() { p.hover } else { p.layer1 }).opacity(if tint { 1.0 } else { 0.0 }).opacity_motion(tint_ease(quiet));
     let base = if stacked { col().gap(2.0) } else { row().gap(12.0).items_start() }
         .key("q-header")
         .ml(-10.0)

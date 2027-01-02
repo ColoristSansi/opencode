@@ -659,7 +659,7 @@ fn no_server_home(s: &App, p: &Pal) -> El {
         .max_w(460.0)
         .padding(20.0)
         .gap(14.0)
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .fill(p.layer2)
         .box_shadow(Pal::ring_out(p.ring))
         .child(
@@ -704,7 +704,7 @@ fn no_servers_connected_home(p: &Pal) -> El {
         .max_w(460.0)
         .padding(20.0)
         .gap(14.0)
-        .radius(10.0)
+        .radius(opencode_ui::style::control_radius(10.0))
         .fill(p.layer2)
         .box_shadow(Pal::ring_out(p.ring))
         .child(

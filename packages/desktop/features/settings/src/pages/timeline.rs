@@ -12,7 +12,7 @@ use opencode_ui::virtual_key::with_prefixed_key;
 use rune::{Color, ColorSpan, Drag, El, Key, KeyEvent, Phase, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use opencode_runtime::detail::{Activity, Category, Detail, PRESETS, Placement, preset_description};
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 
 use crate::host::SettingsHost;
 use crate::preferences::{self, PreferenceKey, PreferencePage, PreferenceRow, RowDescription};
@@ -335,7 +335,7 @@ fn advanced(s: &dyn SettingsHost, ops: &dyn TimelineOps, p: &Pal, d: &Detail, cu
         .child(row().w(88.0).pl(8.0).center().child(text(t!("settings.timeline.collapse")).font(LINE).color(p.muted)));
     let n = Category::ALL.len();
     let list = Category::ALL.iter().enumerate().fold(
-        col().key("timeline-detail-list").w_full().mt(8.0).radius(8.0).fill(p.layer2).border(0.5, p.border).border_layout(),
+        col().key("timeline-detail-list").w_full().mt(8.0).radius(opencode_ui::style::control_radius(8.0)).fill(p.layer2).border(0.5, p.border).border_layout(),
         |l, (i, c)| l.child(category(ops, p, d, *c, i + 1 == n)),
     );
     c = c.child(columns).child(list);
@@ -359,7 +359,7 @@ fn category(ops: &dyn TimelineOps, p: &Pal, d: &Detail, c: Category, last: bool)
                 .radius(4.0)
                 .focus_default(p)
                 .fill(p.q.neutral)
-                .elevate(neutral_lift(p))
+                .surface_edge(p, neutral_lift(p))
                 .hover(p.hover)
                 .press(p.pressed),
             c,

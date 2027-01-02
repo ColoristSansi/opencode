@@ -139,7 +139,9 @@ impl Insets {
                         && crate::session_state::view(s, id) == crate::session_state::View::Session
             );
         let panel_inset_x = if narrow_bleed_x { 0.0 } else { inset };
-        let panel_mb = if narrow_bleed_x {
+        let panel_mb = if chrome.flat {
+            0.0
+        } else if narrow_bleed_x {
             0.0
         } else if chrome.bottom {
             8.0 + chrome.foot()

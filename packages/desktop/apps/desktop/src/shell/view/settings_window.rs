@@ -26,6 +26,7 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
     cx.time_scale(crate::knobs::time_scale(s));
     cx.reduced_motion(s.effective_reduced_motion(cx.system_reduced_motion()));
     let zoom = s.effective_zoom_for(cx.system_text_scale()).clamp(0.25, 4.0);
+    let flat = chrome().flat;
     let mac = cfg!(target_os = "macos");
     let custom_titlebar = mac || chrome().caption_row;
     let titlebar = custom_titlebar.then(|| {
@@ -66,6 +67,8 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
     let top_inset = if custom_titlebar { 0.0 } else { 8.0 };
     let (bottom, right) = super::resolve_window_slots(s, p, cx, false, top_inset, 0.0, bar_h);
     let settings_sz = cx.layout_size("panel").map_or((0.0, 0.0), |[w, h]| (w, h));
+    // Flat shell: the settings surface runs edge to edge, square and unshadowed, under its
+    // titlebar row (closed by a 1 pt rule); its own nav/content split carries the column rule.
     let panel = col()
         .key("panel")
         .role("main")
@@ -73,11 +76,11 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
         .grow(1.0)
         .shrink()
         .min_h(0.0)
-        .radius(10.0)
-        .fill(p.bg_base)
-        .elevate(p.raised)
-        .clip_soft(0.0)
-        .child(super::settings_region(s, p, settings_sz));
+        .radius(if flat { 0.0 } else { 10.0 })
+        .fill(p.bg_base);
+    let panel = if flat { panel } else { panel.elevate(p.raised) };
+    let panel = panel.clip_soft(0.0).child(super::settings_region(s, p, settings_sz));
+    let pad = if flat { 0.0 } else { 8.0 };
     // Same unconditional tree shape as `shell()`: toggling `window.right` or `window.bottom`
     // never moves `window-main` under a new element path or resets scroll positions.
     // `window-main` MUST omit `.w_full()` inside the flex row so `plugin-window-right` fits.
@@ -94,10 +97,10 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
                 .shrink()
                 .min_w(0.0)
                 .h_full()
-                .pl(8.0)
+                .pl(pad)
                 .pt(top_inset)
-                .pr(8.0)
-                .pb(8.0)
+                .pr(pad)
+                .pb(pad)
                 .child(panel),
         )
         .children(right.elements);
@@ -107,6 +110,7 @@ pub(super) fn shell(s: &App, cx: &mut Cx<App>) -> El {
         .w_full()
         .h_full()
         .children(titlebar)
+        .children(flat.then(|| rune::rule(1.0, p.border)))
         .child(body)
         .children(bottom.elements);
     if p.bg_deep.a < 1.0 { window.fill(p.bg_deep) } else { window }

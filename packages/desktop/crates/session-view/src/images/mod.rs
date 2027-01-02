@@ -637,7 +637,7 @@ pub fn shows(files: &[Attachment]) -> bool {
 }
 
 pub(crate) fn tile_ring(name: &'static str, color: Color) -> El {
-    el().key(name).pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(bento::RADIUS).box_shadow(Pal::ring_in(color)).inert().a11y_hidden()
+    el().key(name).pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(opencode_ui::style::control_radius(bento::RADIUS)).box_shadow(Pal::ring_in(color)).inert().a11y_hidden()
 }
 
 pub(crate) enum TileState {
@@ -667,7 +667,7 @@ pub(crate) fn failed_tile_icon(p: &Pal) -> El {
 
 pub(crate) fn unavailable_chip(p: &Pal, key: String, f: &Attachment) -> El {
     let label = f.unavailable().map_or_else(|| f.name.clone(), str::to_owned);
-    row().key(key).h(32.0).px(10.0).center_y().radius(8.0).fill(p.layer2).child(text(label).font(SMALL).color(p.muted))
+    row().key(key).h(32.0).px(10.0).center_y().radius(opencode_ui::style::control_radius(8.0)).fill(p.layer2).child(text(label).font(SMALL).color(p.muted))
 }
 
 /// Images in the transcript, right-aligned for a user: one at its own shape (at most 320×240

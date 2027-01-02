@@ -644,7 +644,7 @@ fn wrap_file_item(p: &Pal, shown: &str, sticky_key: &str, sticky: f32, show_body
     }
     out = out.children(head_anchor).child(header);
     if let Some(views) = views {
-        let corner = if shape.last && errors.is_none() { RADIUS } else { 0.0 };
+        let corner = if shape.last && errors.is_none() { opencode_ui::style::control_radius(RADIUS) } else { 0.0 };
         let inner_tail = col().key("tail").w_full();
         let inner_tail = if tail.rising_bottom { inner_tail.ride_bottom(f32::NEG_INFINITY) } else { inner_tail };
         let inner_tail = if tail.settling_tail { inner_tail.instant_changes() } else { inner_tail };
@@ -658,7 +658,7 @@ fn wrap_file_item(p: &Pal, shown: &str, sticky_key: &str, sticky: f32, show_body
     // Keep diagnostics as a sibling row in `files-shown` / `files-tail` so they ride smoothly
     // beneath a collapsing diff instead of overlapping it or blocking `fold_hidden_above`.
     let err_row = errors.map(|errors| {
-        let err_r = if shape.last { RADIUS } else { 0.0 };
+        let err_r = if shape.last { opencode_ui::style::control_radius(RADIUS) } else { 0.0 };
         let err_inner = (err_r - 1.0).max(0.0);
         let errors = if err_inner > 0.0 { errors.corners([0.0, 0.0, err_inner, err_inner]) } else { errors };
         with_replaced_key("err-", shown, b"/\\", b':', |ek| stacked_section(p, ek, p.bg_base, err_r, errors, false, 0.0))
@@ -751,7 +751,7 @@ pub(super) fn counts_row_summary<S: TimelineHost>(
     // official `ScriptChangeCounts` (`tool-renderer.tsx:1312-1320`), which reused the 14 px mono
     // `diff-changes-*` classes for the words and mismatched adjacent diff rows in the same card.
     let change = change_badge(p, Kind::from_status(file.status), (file.additions, file.deletions));
-    let (top, bottom) = (if shape.first { RADIUS } else { 0.0 }, if shape.last { RADIUS } else { 0.0 });
+    let (top, bottom) = (if shape.first { opencode_ui::style::control_radius(RADIUS) } else { 0.0 }, if shape.last { opencode_ui::style::control_radius(RADIUS) } else { 0.0 });
     let out = row()
         .key(key).w_full().h(32.0).px(12.0).gap(8.0).center_y()
         .corners([top, top, bottom, bottom]).fill(p.bg_base).border(1.0, p.border).border_layout()

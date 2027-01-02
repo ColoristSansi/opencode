@@ -208,7 +208,7 @@ pub(crate) fn tray(s: &App, p: &Pal, session_id: &str) -> Option<El> {
         .pl(12.0)
         .pr(6.0)
         .pt(6.0)
-        .radius(10.0);
+        .radius(opencode_ui::style::control_radius(10.0));
     let frame = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base.mb(6.0).pb(6.0), opencode_ui::glass::GlassTier::Composer)
     } else {

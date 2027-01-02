@@ -19,7 +19,7 @@ use rune::{Color, ColorSpan, El, Icon, Span, Spring, TextEdit, TextStyle, Transi
 use rune_kit::search::Fold;
 use rune_theme_opencode::icons as ic;
 
-use crate::palette::{Elevate as _, Pal};
+use crate::palette::{Pal, SurfaceEdge as _};
 use crate::scroller::{Bar, scroller};
 use crate::style::{UI, field};
 use crate::widgets::{DIALOG_CLOSE, DialogKind, dialog_card};
@@ -230,12 +230,12 @@ pub fn compact_search_row(key: &'static str, m: SearchRowMetrics, leading: El, i
     row().key(key).h(h).pl(m.pl).pr(m.pr).gap(m.gap).center_y().child(leading).child(input).children(trailing)
 }
 
-/// Compact icon button (`20×20 pt` with `4 pt` corners on desktop; expanded to a `36×36 pt`
+/// Compact icon button (`20×20 pt` with `4 pt` corners on desktop, `6 pt` under the flat shell; expanded to a `36×36 pt`
 /// touch target under [`crate::style::touch_controls`] while keeping the centered glyph unchanged).
 pub fn compact_icon_button(p: &Pal, key: &'static str, label: &'static str, glyph: El) -> El {
     let touch = crate::style::touch_controls();
     let side = if touch { 36.0 } else { 20.0 };
-    let radius = if touch { 6.0 } else { 4.0 };
+    let radius = crate::style::control_radius(if touch { 6.0 } else { 4.0 });
     el().key(key).role("button").label_static(label).size(side, side).radius(radius).center().hover(p.hover).child(glyph)
 }
 
@@ -302,8 +302,8 @@ fn compact_listbox_scroll_inner(key: &'static str, label: &'static str, p: &Pal,
 /// `.command-palette-compact` dialog card (`12 pt` rounded `p.bg_base` surface with `p.overlay`
 /// elevation, search wrapper, `::after` hairline, optional section bar, and scrollable body).
 pub fn compact_dialog_card(p: &Pal, card: CompactCard, size: [f32; 2], search: El, section: Option<El>, scroll: El) -> El {
-    col().key(card.dialog).role("dialog").label_static(card.label).w(size[0]).h(size[1]).radius(12.0)
-        .fill(p.bg_base).elevate(p.overlay).clip_soft(0.0).transition(Transition::none()).motion(Spring::NONE)
+    col().key(card.dialog).role("dialog").label_static(card.label).w(size[0]).h(size[1]).radius(crate::style::control_radius(12.0))
+        .fill(p.bg_base).surface_edge(p, p.overlay).clip_soft(0.0).transition(Transition::none()).motion(Spring::NONE)
         .child(col().key(card.search).w_full().pt(6.0).px(6.0).child(search))
         .child(rune::hairline(p.border).key(card.divider).w_full().mt(6.0).mb(2.0))
         .children(section)

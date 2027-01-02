@@ -60,6 +60,30 @@ _Avoid_: 页面、视图、面板内容
 浮在 **Shell** 之上的界面层（弹出菜单、切换器、对话框、通知等），按固定层序与按键优先级叠放。
 _Avoid_: 弹窗层、浮窗
 
+**Flat shell**:
+**OpenCode (Rune)** 在 Windows 宽屏侧边标签窗口采用的外观：**Full-height columns**、**Column header**、**1px rule**，无浮起阴影与毛玻璃；分栏与面板等结构性容器取 **Container radius**，按钮、输入框、标签、卡片以及弹出菜单、浮出面板、对话框、Toast 取 **Control radius**，浮层为纯色底加 1px 边框。
+_Avoid_: 极简皮肤、新布局、平面主题
+
+**Full-height columns**:
+**Shell** 的 **Sidebar**、主内容区与 **Panel** 列都从窗口顶边开始、各自拥有一条 **Column header**，列间以 **1px rule** 贯穿到底的布局；侧栏收起后左列归零，主内容区顶到窗口左缘，**Sidebar** 的应用菜单与侧栏开关并入主内容区的 **Column header**。
+_Avoid_: 通栏布局、全高侧栏、无标题栏
+
+**Column header**:
+**Flat shell** 中每一列自己的 36pt 顶部行：**Sidebar** 为应用菜单与侧栏开关（下方不画分割线），主内容区为会话标题与摘要/审查切换，**Panel** 列为面板标签条、新建标签与 Full panel 按钮；主内容区与 **Panel** 列的 **Column header** 底部各以 **1px rule** 与列内容分开。
+_Avoid_: 标题栏、顶栏、列头
+
+**1px rule**:
+**Flat shell** 中用于结构分区的 1px 直线，取主题的边框色；只用于列间竖线、主内容区 **Column header** 下方、**Panel** 列顶行/标签条下方、底部停靠区上方、设置页导航与内容之间；**Sidebar** 列内不画横向分割线，消息之间或列表行之间也不画线。
+_Avoid_: 分隔条、网格线、阴影线
+
+**Container radius**:
+**Flat shell** 中结构性容器（分栏、主内容区、**Panel** 列、**Sidebar**、内嵌设置等）的圆角：0pt，即直角。
+_Avoid_: 直角风格、方角
+
+**Control radius**:
+**Flat shell** 中按钮、输入框、标签、卡片以及弹出菜单、浮出面板、对话框、Toast 等浮层的圆角：6pt；徽章与小指示器为 4pt。
+_Avoid_: 统一圆角、小圆角
+
 **Dialog size**:
 对话框的预设尺寸档位（Normal、Tall、Large、XLarge、Fullscreen）；对话框必须选用档位，不得自定宽高。
 _Avoid_: 弹窗大小、窗口尺寸

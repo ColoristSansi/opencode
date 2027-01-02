@@ -75,7 +75,7 @@ fn user_action_button_inner(p: &Pal, key: &str, label: &str) -> El {
         .help_above()
         .size(COPY, COPY)
         .center()
-        .radius(4.0)
+        .radius(opencode_ui::style::control_radius(4.0))
         .focus_inset(p)
         .hover(p.hover)
         .press(p.pressed)

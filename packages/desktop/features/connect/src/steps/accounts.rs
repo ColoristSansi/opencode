@@ -598,7 +598,7 @@ fn account_menu(
             .no_focus_ring()
             .w(160.0)
             .padding(4.0)
-            .radius(8.0)
+            .radius(opencode_ui::style::control_radius(8.0))
             .fill(p.bg_base)
             .anchored_fit(trigger_key, Side::Bottom, Align::End, 4.0)
             .anchored_round()

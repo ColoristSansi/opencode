@@ -71,7 +71,8 @@ pub(super) struct ResolvedTransition {
 /// Bottom pin inset of `side-column`.
 #[inline]
 pub(super) fn col_bottom(foot: f32) -> f32 {
-    8.0 + foot
+    // Flat shell columns run to the window's bottom edge.
+    if opencode_ui::style::flat() { foot } else { 8.0 + foot }
 }
 
 fn last_snapshot(state: SideTransition) -> Option<OpenSnapshot> {

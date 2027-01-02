@@ -230,7 +230,7 @@ fn lane_view(s: &App, p: &Pal, layout: &RowLayout, lane: Lane) -> El {
             .children((item == RowItem::Title).then(|| text(t!("navigation.layout.required")).font(SUB_META).color(p.faint)));
         chips = chips.child(chip);
     }
-    let well = el().w_full().min_h(44.0).padding(8.0).radius(8.0).border(0.5, p.border_muted).fill(p.bg_deep).child(chips);
+    let well = el().w_full().min_h(44.0).padding(8.0).radius(opencode_ui::style::control_radius(8.0)).border(0.5, p.border_muted).fill(p.bg_deep).child(chips);
     with_prefixed_key("nle-lane-", lane.name(), |k| col().key(k))
         .w_full()
         .gap(6.0)
@@ -273,7 +273,7 @@ pub(crate) fn view_impl(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
     };
     let is_default = *layout == RowLayout::default();
 
-    let preview = col().key("navigation-layout-preview").w_full().padding(12.0).gap(4.0).radius(8.0).border(0.5, p.border_muted).fill(p.bg_deep)
+    let preview = col().key("navigation-layout-preview").w_full().padding(12.0).gap(4.0).radius(opencode_ui::style::control_radius(8.0)).border(0.5, p.border_muted).fill(p.bg_deep)
         .children(
             [
                 ("nle-sample-1", t!("navigation.status.working"), "dev", None, "now", 2, p.accent),
@@ -326,7 +326,7 @@ pub(crate) fn view_impl(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
         .label_static(t!("navigation.layout.title"))
         .w_full()
         .h_full()
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.bg_base)
         .border(0.5, p.border_muted)
         .modal_tx(true, close)

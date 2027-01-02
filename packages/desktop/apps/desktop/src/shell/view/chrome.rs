@@ -62,11 +62,15 @@ pub(crate) struct WindowChrome {
     pub caption_row: bool,
     /// Measured height of the global `window.top` plugin strip mounted directly below the titlebar row.
     pub top_slot_h: f32,
+    /// Flat shell look: Windows, side tabs, a wide window, and no bottom titlebar row. Columns run
+    /// to the window's top edge with their own 36 pt rows and 1 pt rules; other layouts keep the
+    /// upstream shell.
+    pub flat: bool,
 }
 
 thread_local! {
     static CHROME: Cell<WindowChrome> = const {
-        Cell::new(WindowChrome { lights_end: 0.0, row_h: 0.0, row_pad: 0.0, caption_w: 0.0, hairline: 1.0, layout: TabLayout::Horizontal, narrow: false, bottom: false, caption_row: WINDOWS, top_slot_h: 0.0 })
+        Cell::new(WindowChrome { lights_end: 0.0, row_h: 0.0, row_pad: 0.0, caption_w: 0.0, hairline: 1.0, layout: TabLayout::Horizontal, narrow: false, bottom: false, caption_row: WINDOWS, top_slot_h: 0.0, flat: false })
     };
 }
 
@@ -128,7 +132,7 @@ pub(crate) fn saved_mac_titlebar() -> Titlebar {
 /// every zoom: 44pt zoomed out (`44 / min(zoom, 1)` in the shell, as Desktop's), and 44 shell
 /// points zoomed in.
 /// `notch`: the browser reports a top safe area (a phone's status bar or camera housing).
-pub(crate) fn set_chrome(insets: ChromeInsets, zoom: f32, scale: f32, layout: TabLayout, narrow: bool, bottom: bool, notch: bool, reserve_row: bool) {
+pub(crate) fn set_chrome(insets: ChromeInsets, zoom: f32, scale: f32, layout: TabLayout, narrow: bool, bottom: bool, notch: bool, reserve_row: bool, full_screen: bool) {
     // Rune's own frame on Linux reports the titlebar's height, as Windows' does; a native frame
     // reports none.
     let caption_row = WINDOWS || (cfg!(target_os = "linux") && insets.height > 0.0);
@@ -146,8 +150,14 @@ pub(crate) fn set_chrome(insets: ChromeInsets, zoom: f32, scale: f32, layout: Ta
     // Linux's controls are in the row, so it stays at the window's top: along the foot they
     // would sit over the panels with nothing to move the window by.
     let bottom = narrow && bottom && (WINDOWS || !caption_row);
-    let chrome = WindowChrome { lights_end: insets.leading, row_h, row_pad, caption_w: insets.trailing, hairline, layout, narrow, bottom, caption_row, top_slot_h: 0.0 };
+    let flat = WINDOWS && layout == TabLayout::Vertical && !narrow && !bottom;
+    // The flat columns reserve the native caption buttons' room themselves: at least the three
+    // 46 pt Windows caption buttons, even if the reported inset lags or under-reports at a DPI.
+    let caption_floor = if flat && !full_screen && insets.leading <= 0.0 { 3.0 * 46.0 / zoom.max(0.25) } else { 0.0 };
+    let caption_w = if flat { insets.trailing.max(caption_floor) } else { insets.trailing };
+    let chrome = WindowChrome { lights_end: insets.leading, row_h, row_pad, caption_w, hairline, layout, narrow, bottom, caption_row, top_slot_h: 0.0, flat };
     CHROME.with(|c| c.set(chrome));
+    opencode_ui::style::set_flat(flat);
     // Keep modal dialogs clear of Windows' visible custom-frame caption buttons (which hit-test
     // `HTCLOSE` ahead of raised client overlays, including mirrored RTL caption buttons on the
     // physical left edge); macOS, Linux, Web, mobile, and hidden-caption Windows fullscreen stay 0.
@@ -172,7 +182,7 @@ impl std::hash::Hash for WindowChrome {
         ]
         .hash(state);
         self.layout.hash(state);
-        [self.narrow, self.bottom, self.caption_row].hash(state);
+        [self.narrow, self.bottom, self.caption_row, self.flat].hash(state);
     }
 }
 
@@ -184,6 +194,7 @@ pub(crate) fn chrome() -> WindowChrome {
 /// Replaces the thread-local window chrome and returns the previous value so isolated
 /// `RetainedRegion` splices keep multi-window chrome state isolated.
 pub(crate) fn replace_chrome(next: WindowChrome) -> WindowChrome {
+    opencode_ui::style::set_flat(next.flat);
     CHROME.with(|c| c.replace(next))
 }
 
@@ -220,10 +231,19 @@ impl WindowChrome {
     }
 
     /// Where the main area starts (`<main>`, `shell.tsx`): right under the titlebar row, above
-    /// the inset the panels keep in it.
+    /// the inset the panels keep in it. Under the flat shell each column carries its own top row,
+    /// so the main column starts at the window's top edge.
     pub fn main_top(&self) -> f32 {
+        if self.flat {
+            return 0.0;
+        }
         let bar = if self.bottom { 0.0 } else { self.row_h };
         bar + self.top_slot_h
+    }
+
+    /// The 36 pt column header row of the flat shell (each column's own top row).
+    pub fn column_row_h(&self) -> f32 {
+        if self.flat { self.row_h } else { 0.0 }
     }
 
     /// Whether the sidebar opens with its own header line (traffic lights, the toggle's slot).

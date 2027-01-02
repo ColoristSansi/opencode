@@ -99,7 +99,7 @@ pub(in crate::timeline) fn sealed_row<S: TimelineHost>(
 /// its fade stays bound on the active lane.
 pub(super) fn copy_button<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, enabled: bool, turn: Option<usize>) -> El {
     let button = row().key("copy").role("button").label_static(opencode_i18n::t!("ui.message.copyResponse"))
-        .size(COPY, COPY).center().radius(4.0);
+        .size(COPY, COPY).center().radius(opencode_ui::style::control_radius(4.0));
     if enabled {
         let (glyph, done) = with_prefixed_key("copy-", id, |key| {
             (crate::copied::glyph(s, key, COPY_GLYPH, p.icon_muted), crate::copied::is_copied(s, key))

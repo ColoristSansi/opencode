@@ -14,7 +14,7 @@ use rune::{Color, El, Key, KeyEvent, Tx, col, icon, row, text, text_static};
 use rune_knobs::Knobs;
 use rune_theme_opencode::icons as ic;
 use session_view::focus::FocusExt;
-use session_view::palette::{Elevate as _, Pal, kit};
+use session_view::palette::{Pal, SurfaceEdge as _, kit};
 use session_view::style::UI;
 use session_view::virtual_key::{with_prefixed_key, with_stack_key_parts};
 
@@ -464,7 +464,7 @@ fn build_row_shell(p: &Pal, key: &str, mark: El, command: &str, detail: Option<E
         .pr(4.0)
         .gap(6.0)
         .center_y()
-        .radius(ROW_RADIUS)
+        .radius(session_view::style::control_radius(ROW_RADIUS))
         .focus_default(p)
         .hover(p.row_active)
         .hover_group_focus();
@@ -555,7 +555,7 @@ fn build_back_button_shell(p: &Pal, back_lit: bool) -> El {
         .label_static(opencode_i18n::t!("session.activity.shell.back"))
         .size(28.0, 28.0)
         .center()
-        .radius(ROW_RADIUS)
+        .radius(session_view::style::control_radius(ROW_RADIUS))
         .focus_default(p)
         .fill(if back_lit { p.hover } else { p.hover.alpha(0.0) })
         .hover(p.hover)
@@ -705,9 +705,9 @@ fn build_panel_frame(knobs: &Knobs, p: &Pal, id: &str, label: &'static str, head
     with_prefixed_key("activity-chip-", id, |anchor| frame.above(anchor, 8.0))
         .w(panel_width())
         .padding(PANEL_PAD)
-        .radius(PANEL_RADIUS)
+        .radius(session_view::style::control_radius(PANEL_RADIUS))
         .fill(p.layer1)
-        .elevate(p.floating)
+        .surface_edge(p, p.floating)
         .clip_soft(0.0)
         .transition(session_view::popover::motion::transition(knobs, rune::Side::Top, rune::Align::Start))
         .child(header)

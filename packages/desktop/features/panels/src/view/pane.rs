@@ -44,6 +44,18 @@ pub(super) fn pane_slug(pane: SessionPane) -> &'static str {
     }
 }
 
+/// Whether the Split pane is the first (top) pane of the right column: no Side pane exists above
+/// it, whether listed, closing, or being added.
+fn split_pane_is_top(host: &dyn PanelsHost, reg: &ResolvedRegion) -> bool {
+    reg.pane_entries(SessionPane::Side).is_empty()
+        && closing_side_entry(host, reg, SessionPane::Side).is_none()
+        && !host
+            .side()
+            .adding
+            .iter()
+            .any(|n| n.session_id == reg.session_id && n.pane == SessionPane::Side)
+}
+
 /// Whether an empty side strip falls back to the launcher list (some launcher not opened yet).
 fn launchers_fill(reg: &ResolvedRegion, pane: SessionPane) -> bool {
     pane == SessionPane::Side && reg.strip.is_empty() && reg.launchers.iter().any(|(_, d, _)| !d.opened)
@@ -173,6 +185,7 @@ struct TabBarRender<'a> {
     in_strip: bool,
     focused: bool,
     compact_side: bool,
+    caption_pad: f32,
 }
 
 trait PaneBoxOps {
@@ -189,7 +202,7 @@ impl<H: PanelsHost + 'static> PaneBoxOps for H {
             tab_bar(
                 self, p, bar.pane, (bar.session_id, bar.bar_w), bar.entries, bar.active,
                 bar.preview_key, bar.new_id, bar.live_new, bar.reserve_toggle,
-                bar.compact_bar, bar.in_strip, bar.focused,
+                bar.compact_bar, bar.in_strip, bar.focused, bar.caption_pad,
             )
         }
     }
@@ -296,6 +309,12 @@ fn pane_box_inner(host: &dyn PanelsHost, ops: &dyn PaneBoxOps, p: &Pal, args: Pa
     let hide_bar = compact_active && entries.len() == 1 && live_new.is_empty();
     let compact_bar = (pane == SessionPane::Bottom && compact_active)
         || (pane != SessionPane::Bottom && pane_size.0 <= 88.0);
+    // Flat shell: the top-most side pane's bar is the right column's 36 pt header row, running to
+    // the window's top-right corner under the native caption buttons, which keep their width clear.
+    let flat = opencode_ui::style::flat();
+    let top_pane = pane == SessionPane::Side
+        || (pane == SessionPane::Split && split_pane_is_top(host, reg));
+    let caption_pad = if flat && top_pane { host.panel_chrome().caption_w } else { 0.0 };
     let bar_slot = &side.tabbar_drag_w[pane as usize];
     let side_pane = pane != SessionPane::Bottom;
     // A side bar keeps the width it had when a resize drag started; compact bars hold none.
@@ -338,11 +357,13 @@ fn pane_box_inner(host: &dyn PanelsHost, ops: &dyn PaneBoxOps, p: &Pal, args: Pa
                     in_strip,
                     focused,
                     compact_side: side_pane && compact_bar,
+                    caption_pad,
                 });
                 col().w_full().child(inner.key(inner_key))
             })
         })
     });
+    let bar = bar.map(|b| if flat && top_pane { b.window_drag_thresholded() } else { b });
 
     let pose_input = LauncherPoseInput {
         pose_enabled: launcher_pose_scroll(host.knobs()),
@@ -396,10 +417,11 @@ fn pane_box_inner(host: &dyn PanelsHost, ops: &dyn PaneBoxOps, p: &Pal, args: Pa
         if let Some(tab_key) = active_tab_key {
             panel = panel.role("tabpanel").labelled_by(tab_key);
         }
-        // `tabs.css:589`: `border-bottom: 0.5px solid border-base`, a device pixel of room.
+        // `tabs.css:589`: `border-bottom: 0.5px solid border-base`, a device pixel of room; the
+        // flat shell's column header closes with a full 1 pt rule.
         frame
             .child(bar)
-            .child(rune::rule(0.5, p.border))
+            .child(rune::rule(if flat { 1.0 } else { 0.5 }, p.border))
             .child(panel.child(content))
     } else {
         frame.child(panel.child(content))
@@ -453,6 +475,7 @@ fn compute_bar_hash(
                 pane == SessionPane::Side && host.panel_header_window_drag(),
                 if pane == SessionPane::Side { host.panel_chrome().lead_inset.to_bits() } else { 0 },
                 host.timeline_hidden(),
+                (opencode_ui::style::flat(), host.panel_chrome().caption_w.to_bits()),
             ),
         ),
     )

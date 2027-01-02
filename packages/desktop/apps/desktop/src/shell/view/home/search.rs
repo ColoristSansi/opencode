@@ -1,5 +1,7 @@
 use std::borrow::Cow;
 
+use opencode_ui::palette::SurfaceEdge as _;
+
 use super::*;
 
 // ---------------------------------------------------------------------------------------------
@@ -199,9 +201,9 @@ fn panel(s: &App, p: &Pal, selected: Option<&model::Project>, results: &[&Sessio
         .label_static(opencode_i18n::t!("home.sessions.search.sessions"))
         .pin(Some(-6.0), Some(-6.0), Some(-6.0), None)
         .pt(36.0 + 16.0)
-        .radius(12.0)
+        .radius(opencode_ui::style::control_radius(12.0))
         .fill(p.bg_base)
-        .elevate(p.floating)
+        .surface_edge(p, p.floating)
         .transition(rune::Transition::none())
         .motion(rune::Spring::NONE)
         // Presses in the panel keep the field focused, so it stays open until a result opens.

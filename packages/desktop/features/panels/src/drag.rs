@@ -7,7 +7,7 @@
 use std::cell::RefCell;
 
 use rune::{Drag, El, Phase, Tx, el, text};
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use opencode_ui::virtual_key::with_prefixed_key;
 
 use crate::host::PanelsHost;
@@ -410,7 +410,7 @@ pub(crate) fn layer_impl(host: &dyn PanelsHost, p: &Pal) -> Option<El> {
         let mark = if t.strip {
             mark.radius(w.min(h) / 2.0).fill(accent)
         } else {
-            mark.radius(10.0).border(1.0, accent).fill(accent.alpha(0.12))
+            mark.radius(opencode_ui::style::control_radius(10.0)).border(1.0, accent).fill(accent.alpha(0.12))
         };
         layer = layer.child(mark);
     }
@@ -425,7 +425,7 @@ pub(crate) fn layer_impl(host: &dyn PanelsHost, p: &Pal) -> Option<El> {
         .center_y()
         .radius(6.0)
         .fill(p.bg_base)
-        .elevate(p.raised)
+        .surface_edge(p, p.raised)
         .opacity(0.9)
         .child(text(title.as_str()).font(rune::TextStyle::new(13.0, 400.0).lh(16.0)).color(p.text).truncate());
     Some(layer.child(chip))

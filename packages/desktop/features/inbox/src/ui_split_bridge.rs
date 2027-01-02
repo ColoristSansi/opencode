@@ -223,7 +223,7 @@ pub fn install_for<H: 'static>() {
 
 #[inline]
 pub(crate) fn empty_panel() -> El {
-    col().key("queue").w_full().max_w(opencode_ui::style::dock_w()).radius(10.0).clip_soft(0.0).h(0.0)
+    col().key("queue").w_full().max_w(opencode_ui::style::dock_w()).radius(opencode_ui::style::control_radius(10.0)).clip_soft(0.0).h(0.0)
 }
 
 pub fn panel_any(host: &dyn Any, p: &Pal, session: &str, busy: bool) -> El {

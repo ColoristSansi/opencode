@@ -548,7 +548,7 @@ fn save_button_face(p: &Pal) -> El {
     let save = opencode_i18n::t!("rune.scale.save");
     row()
         .key("save-raw").role("button").focusable(true).focus_default(p).label_static(save)
-        .px(8.0).min_h(22.0).center().radius(5.0).fill(p.layer2).hover(p.hover)
+        .px(8.0).min_h(22.0).center().radius(opencode_ui::style::control_radius(5.0)).fill(p.layer2).hover(p.hover)
         .child(text(save).font(UI_MED).color(p.text))
 }
 

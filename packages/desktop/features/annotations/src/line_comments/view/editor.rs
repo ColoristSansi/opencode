@@ -438,16 +438,15 @@ fn editor_v1_inner(
         submit_shell
     };
     let label = format!("{}{}{}", opencode_i18n::t!("ui.lineComment.editorLabel.prefix"), lines, opencode_i18n::t!("ui.lineComment.editorLabel.suffix"));
-    ops.swallow_press(
-        col()
-            .key(editing.map_or_else(|| "line-comment-draft".to_owned(), |id| format!("line-comment-edit-{id}")))
-            .w_full()
-            .padding(8.0)
-            .radius(14.0)
-            .fill(face)
-            .box_shadow(Pal::ring_out(ring))
-            .preserve_focus_on_press(true),
-    )
+    let flat = opencode_ui::style::flat();
+    let card = col()
+        .key(editing.map_or_else(|| "line-comment-draft".to_owned(), |id| format!("line-comment-edit-{id}")))
+        .w_full()
+        .padding(8.0)
+        .radius(opencode_ui::style::control_radius(14.0))
+        .fill(if flat { p.layer1 } else { face });
+    let card = if flat { card.border(1.0, p.border) } else { card.box_shadow(Pal::ring_out(ring)) };
+    ops.swallow_press(card.preserve_focus_on_press(true))
         .child(
             col()
                 .key("editor")

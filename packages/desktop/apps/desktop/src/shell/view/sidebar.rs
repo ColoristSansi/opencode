@@ -109,7 +109,7 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
     // panel keeps its place: scroll thumbs can run past the sidebar's end inside the aside's clip.
     // Snap springs and live resize to whole device pixels so docked tabs stay on `PaintKeep::shift`.
     let aside_spring = if sw { Spring::NONE } else if switching { GLIDE } else { SIDEBAR_SPRING };
-    let aside = el().key("sidebar").role("navigation").label_static(t!("rune.a11y.sidebar")).h_full().mr(-GAP_ROOM).motion(aside_spring).motion_snaps();
+    let aside = el().key("sidebar").role("navigation").label_static(t!("rune.a11y.sidebar")).h_full().mr(if chrome().flat { 0.0 } else { -GAP_ROOM }).motion(aside_spring).motion_snaps();
     let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);
     if !s.shows_sidebar() {
         lv.dock.cancel();
@@ -123,9 +123,16 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
     // where it is instead.
     let away = !open && !peek.open();
     let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
-    let surface = w + if peek_shown { GAP_ROOM } else { 0.0 };
+    // Flat shell: the left column keeps no gap before the main column (the 1 pt rule sits on the
+    // shared edge) and runs from the window's top edge under its own 36 pt header row.
+    let flat = chrome().flat;
+    let gap = if flat { 0.0 } else { GAP_ROOM };
+    let surface = w + if peek_shown { gap } else { 0.0 };
     // Keep the dock's trailing edge on the split, including mid-reversal. A peek instead
     // pins to the window's start and stays there as the dock opens underneath it.
+    // Flat shell over a closed sidebar: the peek slides in below the main column's header row,
+    // leaving that row (its menu, toggle and session title) visible above as upstream did.
+    let peek_only = flat && peek_shown && !open;
     let start = peek_shown.then_some(if away && !reduced { -surface } else { 0.0 });
     let slide = if sw {
         Spring::NONE
@@ -153,7 +160,8 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
         (if open { 0.0 } else { 1.0 - FADE_FLOOR }, rune::Anim::new(rune::Curve::tween(0.22, rune::Easing::EASE_OUT)))
     };
     let row_h = chrome().row_h;
-    let body = contents_region(s, p, chrome().top() - row_h, peek_shown);
+    let body_top = if flat { if peek_only { row_h } else { 0.0 } } else { chrome().top() - row_h };
+    let body = contents_region(s, p, body_top, peek_shown);
     let dim = el()
         .key("sidebar-dim")
         .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
@@ -164,18 +172,26 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
     let mut inner = col()
         .key("sidebar-inner")
         .w(surface)
-        .pin(start, Some(row_h), (!peek_shown).then_some(GAP_ROOM), Some(0.0))
-        .fill(p.bg_deep)
+        .pin(start, Some(if flat { 0.0 } else { row_h }), (!peek_shown && !flat).then_some(GAP_ROOM), Some(0.0))
         .frame_motion(slide)
         .motion_snaps()
         .opacity(inner_opacity)
         .opacity_motion(inner_fade)
+        // Flat shell: the column's own header row (app menu + sidebar toggle) sits above the
+        // content without a rule; only the right edge carries the column's 1 pt rule.
+        .children((flat && !peek_only).then(|| super::flat::sidebar_top_row(s, p, open)))
+        .children(peek_only.then(|| el().key("flat-peek-bg").pin(Some(0.0), Some(row_h), None, Some(0.0)).w(surface).fill(p.bg_deep).inert().a11y_hidden()))
         .child(body)
+        .children(flat.then(|| el().key("flat-sidebar-rule").pin(None, Some(if peek_only { row_h } else { 0.0 }), Some(0.0), Some(0.0)).w(1.0).fill(p.border).inert().a11y_hidden()))
         .child(dim);
+    if !peek_only {
+        inner = inner.fill(p.bg_deep);
+    }
     // Lifted off the panel along its end edge while peeking; omit the shadows while docked
     // (`lift == 0.0`) so `VisualRare::shadows` stays unallocated across docked toggles while
-    // Rune's staying/retreating shadow tracks fade them in on peek and out on leave/dock.
-    let lift = if peek.open() { PEEK_SHADOW } else { 0.0 };
+    // Rune's staying/retreating shadow tracks fade them in on peek and out on leave/dock. The
+    // flat shell has no elevation: the peeking column keeps a plain 1 pt rule instead.
+    let lift = if peek.open() && !flat { PEEK_SHADOW } else { 0.0 };
     if lift > 0.0 {
         let tint = |c: Color| c.alpha((c.a * lift).min(1.0));
         let blur = PEEK_SHADOW_BLUR;
@@ -221,6 +237,12 @@ pub(crate) fn sidebar(s: &App, p: &Pal) -> El {
 
 /// How far the aside reaches past the sidebar into the gap before the panel (`--shell-inline-inset`).
 pub(crate) const GAP_ROOM: f32 = 8.0;
+
+/// The gap the docked sidebar keeps before the main column: [`GAP_ROOM`] upstream, none under
+/// the flat shell (the 1 pt column rule sits on the shared edge).
+pub(super) fn gap_room() -> f32 {
+    if chrome().flat { 0.0 } else { GAP_ROOM }
+}
 
 /// Per-window layout bindings for the docked spring and 1:1 sidebar resize.
 pub(crate) struct SidebarLive {
@@ -392,7 +414,7 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool, inputs: impl std::hash
         .min_h(0.0)
         .pt(top)
         .pl(INSET_START)
-        .pr(if peek_shown { INSET_END + GAP_ROOM } else { INSET_END })
+        .pr(if peek_shown { INSET_END + gap_room() } else { INSET_END })
         .pb(10.0)
         // Shares the session header's 48px centre line with the traffic lights; drags the window.
         // A titlebar row above holds the toggle instead (`titlebar.tsx` on Windows).
@@ -522,8 +544,8 @@ pub(super) fn sidebar_direction() -> DragDirection {
 
 fn snap_sidebar_live(s: &App, width: f32, drag_from: Option<f32>) {
     let lv = s.kernel.slots.untracked(&SIDEBAR_LIVE);
-    let peek_gap = if s.peek_state().shown() { GAP_ROOM } else { 0.0 };
-    lv.aside_w.snap(width + GAP_ROOM);
+    let peek_gap = if s.peek_state().shown() { gap_room() } else { 0.0 };
+    lv.aside_w.snap(width + gap_room());
     lv.header_indent.snap(super::titlebar::session_titlebar_indent_raw(width + GAP_ROOM));
     lv.inner_w.snap(width + peek_gap);
     let dx = drag_from.map_or(0.0, |from| sidebar_direction().apply(width - from));
@@ -543,8 +565,8 @@ pub(super) fn resize_handle(s: &App, w: f32) -> El {
         _ => w,
     };
     el().key("sidebar-resize")
-        // Below a titlebar row, which moves the window instead.
-        .absolute(anchor_w, chrome().row_h)
+        // Below a titlebar row, which moves the window instead; the flat column reaches the top.
+        .absolute(anchor_w, if chrome().flat { 0.0 } else { chrome().row_h })
         .w(8.0)
         .h_full()
         .cursor(Cursor::ResizeColumn)

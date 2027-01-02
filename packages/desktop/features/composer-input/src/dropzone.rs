@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use rune::{Anim, Color, Curve, Easing, El, Spring, SpringPair, TextStyle, Transition, Tx, WakeKey, col, el, icon, text};
 use rune_theme_opencode::icons as ic;
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 
 pub use opencode_kit::model::AttachmentInput;
 
@@ -228,7 +228,7 @@ pub fn layer(p: &Pal, (w, h): (f32, f32), zone: Dropzone, label: &str, reduced: 
         opencode_ui::glass::apply(badge, opencode_ui::glass::GlassTier::Popover)
     } else {
         // `shadow-[var(--v2-elevation-floating)]` (`dropzone.tsx:66`).
-        badge.fill(card).elevate(p.floating)
+        badge.fill(card).surface_edge(p, p.floating)
     };
     let words = col()
         .key("drop-content")
@@ -255,7 +255,7 @@ pub fn layer(p: &Pal, (w, h): (f32, f32), zone: Dropzone, label: &str, reduced: 
         .child(el().absolute(0.0, 0.0).w_full().h_full().fill(scrim_tint).shape(stripes(w, h, p.text.alpha(stripe * 0.6))))
         .center()
         .child(words);
-    if session_view::style::settled_software() || opencode_ui::glass::current().fallback_solid {
+    if session_view::style::settled_software() || opencode_ui::glass::current().fallback_solid || opencode_ui::style::flat() {
         return layer.child(content);
     }
     // Desktop's mask: 0→1 over the outer 25% across and 28% down, the two multiplied.

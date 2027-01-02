@@ -3,7 +3,7 @@
 
 use opencode_kit::model::effort_label;
 use opencode_ui::focus::FocusExt as _;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use rune::{
     Align, Color, El, Side, Spring, TextStyle, Transition, Tx, col, icon, row, spacer, text,
 };
@@ -140,7 +140,7 @@ fn speed_button<S: PickerHost>(
     }
     let open = s.pickers().preset_menu.speed_menu.is_open();
     let button = || row().role("button").tab_index(-1).preserve_focus_on_press(true)
-        .h(28.0).radius(5.0).center().hover(p.hover).press(p.pressed).focus_inset(p).help_above();
+        .h(28.0).radius(opencode_ui::style::control_radius(5.0)).center().hover(p.hover).press(p.pressed).focus_inset(p).help_above();
     let mark = speed_icon(p, bolts_of(&target, offered));
     let toggle = button()
         .key("model-presets-toggle-speed")
@@ -269,11 +269,11 @@ fn speed_submenu_surface_face(p: &Pal, width: f32) -> El {
         .label_static(opencode_i18n::t!("model.presets.speeds"))
         .w(width)
         .padding(4.0)
-        .radius(8.0);
+        .radius(opencode_ui::style::control_radius(8.0));
     let shell = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply_menu(shell)
     } else {
-        shell.fill(p.layer2).elevate(p.floating)
+        shell.fill(p.layer2).surface_edge(p, p.floating)
     };
     shell
         .transition(Transition::none())
@@ -303,7 +303,7 @@ fn speed_option_face(
         .px(layout.pad)
         .gap(if layout.compact { 6.0 } else { 8.0 })
         .center_y()
-        .radius(5.0)
+        .radius(opencode_ui::style::control_radius(5.0))
         .preserve_focus_on_press(true)
         .fill(if is_active {
             p.pressed

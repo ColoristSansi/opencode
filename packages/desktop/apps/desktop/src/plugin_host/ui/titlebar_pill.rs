@@ -244,10 +244,10 @@ fn build_button(app: &App, p: &Pal, vertical: bool, pill: Pill) -> (El, PillWrap
         .h(side)
         .min_w(side)
         .center_y()
-        .radius(side / 2.0)
+        .radius(opencode_ui::style::control_radius(side / 2.0))
         .focus_inset(p)
         .fill(if hovered || active { hover_fill } else { rest_fill })
-        .clip_rounded(side / 2.0)
+        .clip_rounded(opencode_ui::style::control_radius(side / 2.0))
         .no_window_drag();
     if pill.popover_backed {
         button = button.expanded(pill.popover_open);
@@ -267,9 +267,9 @@ fn wrap_pill(p: &Pal, frame: PillWrap, button: El) -> El {
     let mut group = with_prefixed_key("plugin-titlebar-wrap-", key, |k| el().key(k))
         .h(side)
         .min_w(side)
-        .radius(side / 2.0)
+        .radius(opencode_ui::style::control_radius(side / 2.0))
         .fill(p.bg_deep)
-        .clip_rounded(side / 2.0)
+        .clip_rounded(opencode_ui::style::control_radius(side / 2.0))
         .no_window_drag()
         .on_hover_change(move |s: &mut App, inside: bool, tx: &mut Tx| hover(s, key, inside, tx))
         .child(button);

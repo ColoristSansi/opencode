@@ -3,7 +3,7 @@
 //! lines. Every model lists the same lines, checked or not, so two models compare line by line.
 
 use opencode_kit::model::Model;
-use opencode_ui::palette::{Elevate as _, Pal};
+use opencode_ui::palette::{Pal, SurfaceEdge as _};
 use rune::{Align, El, Icon, Side, Spring, TextStyle, Transition, col, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -69,11 +69,11 @@ fn face(p: &Pal, pk: &Pickers, model: &Model) -> El {
         .role("tooltip")
         .label(model.name.to_string())
         .w(W)
-        .radius(8.0);
+        .radius(opencode_ui::style::control_radius(8.0));
     let shell = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply_menu(shell)
     } else {
-        shell.fill(p.layer1).elevate(p.floating)
+        shell.fill(p.layer1).surface_edge(p, p.floating)
     };
     shell
         .transition(Transition::none())

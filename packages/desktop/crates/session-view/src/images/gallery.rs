@@ -320,7 +320,7 @@ pub(super) fn gallery_inner(s: &dyn GalleryOps, p: &Pal, key: &str, files: &[Att
     for ((&(i, f), st), &[x, y, w, h]) in shown.iter().zip(states).zip(&tiles) {
         let suffix = match st { TileState::Ready(_) => "", TileState::Loading => "-loading", _ => "-failed" };
         let k = format!("img-{i}{suffix}");
-        let tile = el().key(k.clone()).label(f.name.clone()).size(w, h).radius(bento::RADIUS).fill(p.layer2);
+        let tile = el().key(k.clone()).label(f.name.clone()).size(w, h).radius(opencode_ui::style::control_radius(bento::RADIUS)).fill(p.layer2);
         block = block.child(match st {
             TileState::Ready(img) => {
                 let held = with_prefixed_key(&k, "-held", |hk| el().key(hk)).size(w, h).absolute(x, y);

@@ -5,7 +5,7 @@ use std::rc::Rc;
 use opencode_ui::focus::FocusExt as _;
 use rune::{El, Tx, col, el, text};
 use rune_psychoscript::{Data, JsFn};
-use session_view::palette::Elevate as _;
+use session_view::palette::SurfaceEdge as _;
 
 use super::surfaces::render;
 use crate::App;
@@ -192,9 +192,9 @@ pub(in crate::plugin_host) fn popover_view_impl(app: &App, p: &Pal) -> Vec<El> {
             .w(320.0)
             // `w-80 p-1` inside a 0.5 transparent border (`[data-composer-pill-panel]`).
             .padding(4.5)
-            .radius(10.0)
+            .radius(opencode_ui::style::control_radius(10.0))
             .fill(p.layer1)
-            .elevate(p.floating)
+            .surface_edge(p, p.floating)
             .on_press(|_: &mut App| {})
             .child(content);
         // Scoped to the bundled `goal` pill so third-party `renderMenu` popovers stay unaffected without expanding the plugin spec.
@@ -319,7 +319,7 @@ fn dialog_card_at(app: &App, p: &Pal, win: [f32; 2]) -> Option<(&'static str, El
         DialogSize::Tall => (Fit::Content, 12.0, p.bg_base),
         DialogSize::Large | DialogSize::XLarge | DialogSize::Fullscreen => (Fit::Fixed, 12.0, p.bg_base),
     };
-    let radius = spec.radius.map_or(default_radius, |r| r as f32);
+    let radius = opencode_ui::style::control_radius(spec.radius.map_or(default_radius, |r| r as f32));
     let content = render(app, p, i, &["dialog:", open.id.as_str()].concat(), &f, map([("data", open.data.clone())]));
     // The clip goes on a child: on the card it would clip the card's own shadow too.
     // A normal one's content scrolls past its height, as `DialogBody`'s `overflow-y-auto` box does
@@ -342,7 +342,7 @@ fn dialog_card_at(app: &App, p: &Pal, win: [f32; 2]) -> Option<(&'static str, El
         .label(spec.title.clone().unwrap_or_default())
         .radius(radius)
         .fill(fill)
-        .elevate(p.overlay)
+        .surface_edge(p, p.overlay)
         .transition(rune::Transition::none())
         .child(inner);
     let card = crate::widgets::sized(card, size, fit, win);

@@ -253,7 +253,7 @@ fn trigger_shell(p: &Pal, key: &'static str, go: &GoUsage, now_ms: i64, open: bo
         .px(8.0)
         .gap(6.0)
         .center_y()
-        .radius(4.0)
+        .radius(crate::style::control_radius(4.0))
         .focusable(true)
         .focus_inset(p)
         .fill(if open { p.hover } else { rune::Color::TRANSPARENT })

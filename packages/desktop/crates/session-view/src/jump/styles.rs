@@ -172,6 +172,9 @@ fn forced_or(node: El, p: &Pal, decorate: impl FnOnce(El) -> El) -> El {
 }
 
 fn elevated_box(node: El, p: &Pal) -> El {
+    if opencode_ui::style::flat() {
+        return node.border(1.0, p.border);
+    }
     forced_or(node, p, |el| el.elevate(p.floating))
 }
 
@@ -187,7 +190,7 @@ fn latest_pill_row(p: &Pal, font: TextStyle, arrow_ink: Color, label_ink: Color,
         .pr(pr)
         .gap(5.0)
         .center_y()
-        .radius(radius)
+        .radius(opencode_ui::style::control_radius(radius))
         .child(icon(&ARROW_DOWN_COMPACT, 12.0).color(arrow_ink))
         .child(label)
 }
@@ -220,7 +223,7 @@ pub fn face_today(p: &Pal, knobs: &Knobs) -> El {
     let side = super::chip_height();
     let button = attach_button(el(), p, false)
         .size(side, side)
-        .radius(knobs.get(&CAPSULE_RADIUS))
+        .radius(opencode_ui::style::control_radius(knobs.get(&CAPSULE_RADIUS)))
         .center()
         .child(icon(&ARROW_DOWN_LEGACY, 16.0).color(p.text));
     capsule_surface(button, p, knobs)
@@ -238,6 +241,9 @@ fn face_subagents_pill(p: &Pal, knobs: &Knobs) -> El {
 }
 
 fn capsule_surface(node: El, p: &Pal, knobs: &Knobs) -> El {
+    if opencode_ui::style::flat() {
+        return node.fill(surface_fill(p)).border(1.0, p.border);
+    }
     let solid = if p.forced { 1.0 } else { knobs.get(&CAPSULE_FILL) };
     let bg = surface_fill(p);
     forced_or(node.fill(bg.alpha(bg.a * solid)), p, |el| {
@@ -263,6 +269,10 @@ fn face_soft_dome(p: &Pal) -> El {
     const R: f32 = 15.0;
     if p.forced {
         return attach_button(el(), p, false).size(S, S).radius(R).center().fill(p.bg_base).border(1.0, p.border)
+            .child(icon(&ARROW_DOWN_CRISP, 13.0).color(p.text));
+    }
+    if opencode_ui::style::flat() {
+        return attach_button(el(), p, false).size(S, S).radius(R).center().fill(surface_fill(p)).border(1.0, p.border)
             .child(icon(&ARROW_DOWN_CRISP, 13.0).color(p.text));
     }
     let base = surface_fill(p);
@@ -295,11 +305,14 @@ fn face_slim_squircle(p: &Pal) -> El {
     let arrow_ink = if p.forced { p.text } else { p.text.mix(p.muted, 0.30) };
     let node = attach_button(el(), p, false)
         .size(28.0, 28.0)
-        .radius(8.0)
+        .radius(opencode_ui::style::control_radius(8.0))
         .continuous_corners()
         .center()
         .fill(surface_fill(p))
         .child(icon(&ARROW_DOWN_SOFT, 14.0).color(arrow_ink));
+    if opencode_ui::style::flat() {
+        return node.border(1.0, p.border);
+    }
     forced_or(node, p, |el| {
         let (rim_top, rim_bot) = if p.dark { (w(0.18), w(0.10)) } else { (b(0.10), b(0.15)) };
         el.border_gradient(0.5, rim_top, rim_bot)
@@ -311,7 +324,7 @@ fn face_slim_squircle(p: &Pal) -> El {
 /// `5`: `Wide capsule` — `44×26` low horizontal capsule over the composer (`J5`).
 fn face_wide_capsule(p: &Pal) -> El {
     elevated_box(
-        attach_button(el(), p, false).size(44.0, 26.0).radius(13.0).center().fill(surface_fill(p))
+        attach_button(el(), p, false).size(44.0, 26.0).radius(opencode_ui::style::control_radius(13.0)).center().fill(surface_fill(p))
             .child(icon(&ARROW_DOWN_CAPSULE, 14.0).color(p.text)),
         p,
     )
@@ -343,7 +356,8 @@ fn face_latest_pill(p: &Pal, streaming: bool, reduced_motion: bool, shown: bool)
 /// standalone `session-view`), falls back to a self-contained `[7; 4]` floating capsule.
 fn face_composer_tab(p: &Pal, attached: bool) -> El {
     let chevron_ink = if p.forced { p.text } else { p.text.mix(p.muted, 0.35) };
-    let corners = if attached { [7.0, 7.0, 0.0, 0.0] } else { [7.0; 4] };
+    let r = opencode_ui::style::control_radius(7.0);
+    let corners = if attached { [r, r, 0.0, 0.0] } else { [r; 4] };
     let node = attach_button(el(), p, attached)
         .size(TAB_W, TAB_H)
         .corners(corners)
@@ -353,6 +367,9 @@ fn face_composer_tab(p: &Pal, attached: bool) -> El {
         .child(icon(&CHEVRON_DOWN_TAB, 12.0).color(chevron_ink));
     if !attached {
         return elevated_box(node, p);
+    }
+    if opencode_ui::style::flat() {
+        return node.border(1.0, p.border);
     }
     forced_or(node, p, |el| {
         el.box_shadow(Shadow { y: -1.5, blur: 6.0, color: b(if p.dark { 0.34 } else { 0.06 }), ..Shadow::default() })
@@ -370,6 +387,15 @@ fn face_composer_tab(p: &Pal, attached: bool) -> El {
 fn face_frosted_circle(p: &Pal, shown: bool) -> El {
     if p.forced {
         return face_opaque_circle(p);
+    }
+    if opencode_ui::style::flat() {
+        return attach_button(el(), p, false)
+            .size(DISC, DISC)
+            .radius(16.0)
+            .center()
+            .fill(surface_fill(p))
+            .border(1.0, p.border)
+            .child(icon(&ARROW_DOWN_CRISP, 14.0).color(p.text));
     }
     let blur_active = shown && !crate::style::settled_software();
     let tint = surface_fill(p).alpha(if blur_active { if p.dark { 0.80 } else { 0.82 } } else { 0.94 });
@@ -403,9 +429,9 @@ pub(super) fn older_loading_pill(p: &Pal, sw_quiet: bool) -> El {
         .px(10.0)
         .gap(6.0)
         .center_y()
-        .radius(999.0)
+        .radius(opencode_ui::style::control_radius(999.0))
         .fill(bg)
         .child(ring)
         .child(text(opencode_i18n::t!("rune.session.loadingEarlier")).font(UI_SMALL).color(label_ink));
-    if p.forced { pill.border(1.0, p.border) } else { pill.elevate(p.raised) }
+    if p.forced || opencode_ui::style::flat() { pill.border(1.0, p.border) } else { pill.elevate(p.raised) }
 }

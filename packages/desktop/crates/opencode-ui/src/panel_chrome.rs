@@ -129,7 +129,7 @@ fn filter_field_input(p: &Pal, key: &str, edit: &TextEdit, placeholder: &str, sp
 fn filter_clear_shell(p: &Pal) -> El {
     el().key("filter-clear")
         .size(20.0, 20.0)
-        .radius(4.0)
+        .radius(crate::style::control_radius(4.0))
         .center()
         .hover(p.hover)
         .role("button")

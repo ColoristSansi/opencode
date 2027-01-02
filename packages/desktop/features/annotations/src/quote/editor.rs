@@ -12,7 +12,7 @@ mod shell;
 use std::rc::Rc;
 
 use rune::{Cx, El, KeyEvent, Mods, Spring, TextEdit, TextStyle, Transition, Tx, WakeKey, col, el, row, text};
-use session_view::palette::{Elevate as _, Pal};
+use session_view::palette::{Pal, SurfaceEdge as _};
 
 use super::{QuoteHost, Quotes};
 use super::cards::chip_key;
@@ -514,7 +514,7 @@ fn view_inner(s: &dyn QuoteHost, p: &Pal, ops: &dyn QuoteEditorOps) -> Option<El
                 .absolute(0.0, 0.0).unmirrored().paint_contained_self()
                 .live_offset(place::AT.with(|at| at.smooth(place::spring(s.knobs())))),
         )
-        .w(layout.width).radius(8.0).clip_soft(0.0)
+        .w(layout.width).radius(opencode_ui::style::control_radius(8.0)).clip_soft(0.0)
         // Unmeasured, it lays out unseen, so the field can take focus as it mounts.
         .opacity(if layout.measured { 1.0 } else { 0.0 })
         .opacity_motion(rune::Anim::INSTANT).transition(Transition::none()).motion(Spring::NONE)
@@ -522,7 +522,7 @@ fn view_inner(s: &dyn QuoteHost, p: &Pal, ops: &dyn QuoteEditorOps) -> Option<El
     let editor = if opencode_ui::glass::is_active() {
         opencode_ui::glass::apply(base, opencode_ui::glass::GlassTier::Popover)
     } else {
-        base.fill(p.layer1).elevate(p.floating)
+        base.fill(p.layer1).surface_edge(p, p.floating)
     };
     let editor = ops.wire_editor_press(editor, size, chip).child(body);
 

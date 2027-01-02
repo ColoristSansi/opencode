@@ -103,7 +103,7 @@ impl RowSpec {
 
     pub(super) fn apply_shell(&self, p: &Pal, shell: Option<RowShell<'_>>, el: El) -> El {
         let Some(sh) = shell else { return el };
-        let el = if sh.highlighted { el.fill(p.accent.alpha(0.12)).radius(8.0) } else { el };
+        let el = if sh.highlighted { el.fill(p.accent.alpha(0.12)).radius(opencode_ui::style::control_radius(8.0)) } else { el };
         sh.marks.attach_row(&self.key, el, sh.shaped).focus_return(sh.focus_key)
     }
 

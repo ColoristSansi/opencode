@@ -78,6 +78,6 @@ pub fn highlight(k: &Knobs, fill: Color, look: Look, y: f32, query: &str) -> El 
             .px(look.inset)
             .transition(rune::Transition::none())
             .live_offset(at.smooth(spring))
-            .child(el().key("lit-fill").w_full().h_full().radius(look.row_radius).fill(fill))
+            .child(el().key("lit-fill").w_full().h_full().radius(crate::style::control_radius(look.row_radius)).fill(fill))
     })
 }

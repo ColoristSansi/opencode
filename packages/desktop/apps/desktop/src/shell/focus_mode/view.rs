@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use opencode_ui::palette::Pal;
-use opencode_ui::style::{CODE, UI_SMALL};
+use opencode_ui::style::{CODE, UI_SMALL, control_radius};
 use rune::{El, GrowthSpec, Spring, SpringPair, StreamEdge, Transition, Tx, Vec2, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 use session_view::TimelineHost as _;
@@ -231,7 +231,7 @@ fn render_expanded_card(
         }
     });
 
-    let mut card = card_surface(p, 12.0)
+    let mut card = card_surface(p, control_radius(12.0))
         .key("focus-expanded-card")
         .w(width)
         .max_w(width)
@@ -293,7 +293,7 @@ fn render_turn_body(
             .max_w(bubble_cap)
             .px(12.0)
             .py(8.0)
-            .radius(10.0)
+            .radius(control_radius(10.0))
             .fill(p.layer2)
             .child(text(truncate_chars(&turn.user_prompt, 240)).font(UI_SMALL).color(p.text).wrap());
         body = body.child(col().key("focus-turn-user").w_full().items_end().child(bubble));

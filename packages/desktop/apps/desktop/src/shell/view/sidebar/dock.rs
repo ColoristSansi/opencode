@@ -185,7 +185,7 @@ impl Pose {
     fn new(w: f32, open: bool) -> Self {
         let width = if open { w } else { 0.0 };
         let dx = chrome().toggle_at(open, w).0 - chrome().toggle_at(false, w).0;
-        let aside = width + GAP_ROOM;
+        let aside = width + super::gap_room();
         Self {
             aside,
             indent: super::super::titlebar::session_titlebar_indent_raw(aside),
@@ -231,7 +231,7 @@ pub(super) fn width(s: &App, node: El, w: f32, open: bool) -> El {
         if open && w.is_finite() && w > 0.0 {
             lv.dock.resting_w.set(w);
         }
-        let width = if open { w } else { 0.0 } + GAP_ROOM;
+        let width = if open { w } else { 0.0 } + super::gap_room();
         lv.aside_w.snap(width);
         lv.header_indent.snap(super::super::titlebar::session_titlebar_indent_raw(width));
         let node = node.w(width);
@@ -247,7 +247,7 @@ pub(super) fn width(s: &App, node: El, w: f32, open: bool) -> El {
 
     let to = Pose::new(w, open);
     let same_aside = |f: DockFlight| {
-        let prev = if f.open { f.w } else { 0.0 } + GAP_ROOM;
+        let prev = if f.open { f.w } else { 0.0 } + super::gap_room();
         (prev - to.aside).abs() <= DOCK_EPS
     };
     let from_pose = |fallback_w: f32| {

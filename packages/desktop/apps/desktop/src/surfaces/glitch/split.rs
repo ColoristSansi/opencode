@@ -251,13 +251,15 @@ pub(super) fn render_loading_overlay(s: &App) -> El {
         .key("rewind-dim")
         .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
         .fill(Color::BLACK.alpha(0.55));
+    // Flat shell: opaque fill with a 1 pt border instead of the translucent frosted bar.
+    let flat = opencode_ui::style::flat();
     let dock = el()
         .key("rewind-split-bar")
         .pin(Some(0.0), None, Some(0.0), Some(0.0))
         .px(16.0)
         .py(14.0)
-        .fill(p.bg_base.alpha(0.96))
-        .border(0.5, p.border_muted)
+        .fill(if flat { p.bg_base } else { p.bg_base.alpha(0.96) })
+        .border(if flat { 1.0 } else { 0.5 }, if flat { p.border } else { p.border_muted })
         .child(bar);
     el().key("rewind").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).child(dim).child(dock)
 }

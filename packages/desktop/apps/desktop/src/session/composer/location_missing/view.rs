@@ -4,8 +4,8 @@
 //! to it. The button whose move runs reads "Moving session…".
 
 use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::dock_w;
+use opencode_ui::palette::{Pal, SurfaceEdge as _, kit};
+use opencode_ui::style::{control_radius, dock_w};
 use rune::{El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::dock::{Variant, button};
@@ -57,11 +57,11 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
                 .child(text(description.clone()).key("location-description").font(COPY).color(p.muted).wrap()),
         );
     let glass = opencode_ui::glass::is_active();
-    let body_base = col().key("location-body").w_full().padding(8.0).radius(10.0);
+    let body_base = col().key("location-body").w_full().padding(8.0).radius(control_radius(10.0));
     let body = if glass {
         opencode_ui::glass::apply(body_base, opencode_ui::glass::GlassTier::Composer)
     } else {
-        body_base.fill(p.bg_base).elevate(p.raised)
+        body_base.fill(p.bg_base).surface_edge(p, p.raised)
     }
     .child(status);
 
@@ -82,7 +82,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
         footer_base
             .mt(-TUCK)
             .pt(16.0)
-            .corners([0.0, 0.0, 10.0, 10.0])
+            .corners([0.0, 0.0, control_radius(10.0), control_radius(10.0)])
             .fill(p.layer1)
             .border_sides([0.5, 0.5, 0.5, 0.5], p.border)
             .border_layout()

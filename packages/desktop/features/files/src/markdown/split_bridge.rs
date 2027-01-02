@@ -540,7 +540,7 @@ fn unloaded_face<H: FilesHost + 'static>(p: &Pal, width: ReadWidth, page: bool, 
     };
     let surface = fill_col().fill(p.bg_base).child(inner);
     if !page { return surface; }
-    fill_col().px(20.0).pt(1.0).pb(20.0).fill(p.layer1).child(surface.radius(8.0).elevate(p.raised))
+    fill_col().px(20.0).pt(1.0).pb(20.0).fill(p.layer1).child(surface.radius(opencode_ui::style::control_radius(8.0)).elevate(p.raised))
 }
 
 fn loading_body(p: &Pal, width: ReadWidth, page: bool) -> El {
@@ -574,7 +574,7 @@ fn failed_card<H: FilesHost + 'static>(p: &Pal, stale: bool) -> El {
         })
         .child(text(label).font(UI).color(p.text));
     fill_col().center().padding(16.0).child(
-        col().w_full().max_w(360.0).padding(18.0).gap(10.0).radius(10.0)
+        col().w_full().max_w(360.0).padding(18.0).gap(10.0).radius(opencode_ui::style::control_radius(10.0))
             .fill(p.layer1).border(0.5, p.border_muted)
             .child(text(title).font(UI_MED).color(p.text).wrap().w_full())
             .child(text(detail).font(UI).color(p.muted).wrap().w_full())

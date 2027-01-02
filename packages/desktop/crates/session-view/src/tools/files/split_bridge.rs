@@ -553,7 +553,7 @@ fn unloaded_card_face(
     let mut card = col()
         .w_full()
         .min_h(min_h)
-        .radius(RADIUS)
+        .radius(opencode_ui::style::control_radius(RADIUS))
         .fill(p.bg_base)
         .border(1.0, p.border)
         .border_layout()

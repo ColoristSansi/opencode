@@ -62,12 +62,12 @@ pub fn badge(p: &Pal, chevron: bool) -> El {
         .size(W, H)
         .ml(BEFORE)
         .mr(if chevron { AFTER - 4.0 } else { 0.0 })
-        .radius(RADIUS)
+        .radius(opencode_ui::style::badge_radius(RADIUS))
         .center()
         .fill(if glass { Color::TRANSPARENT } else { fill_top.mix(fill_bottom, 0.5) })
         .gradient(fill_top, fill_bottom)
         .border_gradient(RIM, rim_top, rim_bottom)
         .a11y_hidden()
         .child(icon(&GO, GLYPHS).color(ink));
-    if p.dark { plate } else { plate.box_shadow(Shadow { y: 0.5, blur: 1.0, color: Color::BLACK.alpha(0.08), ..Shadow::default() }) }
+    if p.dark || opencode_ui::style::flat() { plate } else { plate.box_shadow(Shadow { y: 0.5, blur: 1.0, color: Color::BLACK.alpha(0.08), ..Shadow::default() }) }
 }
